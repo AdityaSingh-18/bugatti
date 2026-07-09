@@ -6,18 +6,23 @@ import Veyron_FKP from "../assets/svgs/Veyron_FKP.svg";
 import Solitaire from "../assets/svgs/Solitaire.svg";
 import RevealSection from "../lib/RevealSection";
 
+import discoverBugatti from "../assets/images/discoverBugatti.avif"
+import ourHistory from "../assets/images/ourHistory.avif"
+import careersBugatti from "../assets/images/careersBugatti.avif"
+import { Typewriter } from "react-simple-typewriter";
+
 export const Home = () => {
     return (
-        <div className="bg-black">
+        <div className="bg-black text-white">
             <RevealSection className="group relative w-full h-full pb-16 overflow-hidden">
                 <video src={video1} autoPlay loop muted playsInline 
                     className="absolute inset-0 pointer-events-none w-full h-full object-cover
-                        transition-transform duration-400 group-hover:scale-110"
+                        transition-transform duration-400 group-hover:scale-105"
                 />
 
                 <div className="absolute bottom-0 h-40 w-full bg-gradient-to-b from-transparent to-black" />
 
-                <div className="relative z-10 h-full text-white">
+                <div className="relative z-10 h-full ">
                     <nav className="flex items-center justify-between gap-4 px-12 py-10 bg-gradient-to-b 
                         from-black/80 to-transparent"
                     >
@@ -66,7 +71,7 @@ export const Home = () => {
                 </div>
             </RevealSection>
 
-            <RevealSection className="px-4 sm:px-8 xl:px-12 pt-8 mt-8 mb-16 bg-black h-screen text-white">
+            <RevealSection className="px-4 sm:px-8 xl:px-12 pt-8 mt-8 mb-16 bg-black h-screen ">
                 <div className="group relative h-full overflow-hidden rounded-lg">
                     <video src={video2} autoPlay loop muted playsInline 
                         className="absolute z-0 inset-0 pointer-events-none w-full h-full object-cover
@@ -94,6 +99,71 @@ export const Home = () => {
                         </div>
                     </div>
                 </div>
+            </RevealSection>
+
+            <RevealSection className="max-w-7xl mx-auto py-14 px-4 sm:px-8 lg:px-4">
+                <h1 className="font-[Barlow_Condensed] font-medium tracking-[2px] uppercase 
+                    text-4xl xl:text-[64px] tracking-[1.5px] mb-12"
+                >
+                    La Maison Bugatti
+                </h1>
+                
+                <div className="grid grid lg:grid-cols-3 gap-12 lg:gap-8">
+                    <div className="flex flex-col gap-3 group">
+                        <div className="w-full h-full rounded-md mb-2 overflow-hidden pointer-events-none">
+                            <img src={discoverBugatti} alt="Discover Bugatti" className="w-full h-full pointer-events-none 
+                                aspect-video object-cover overflow-hidden transition-transform duration-400 group-hover:scale-105"
+                            />
+                        </div>
+                        <h2 className="font-[Barlow_Condensed] tracking-[2px]  text-4xl uppercase font-medium">
+                            Discover Bugatti
+                        </h2>
+                        <p className="font-[Barlow_Condensed] text-xs tracking-[2.5px] uppercase underline underline-offset-6">
+                            Learn More
+                        </p>
+                    </div>
+                    <div className="flex flex-col gap-3 group">
+                        <div className="w-full h-full rounded-md mb-2 overflow-hidden pointer-events-none">
+                            <img src={ourHistory} alt="ourHistory" className="w-full h-full pointer-events-none 
+                                aspect-video object-cover overflow-hidden transition-transform duration-400 group-hover:scale-105"
+                            />
+                        </div>
+                        <h2 className="font-[Barlow_Condensed] tracking-[2px] text-4xl uppercase font-medium">
+                            Our History
+                        </h2>
+                        <p className="font-[Barlow_Condensed] text-xs tracking-[2.5px] uppercase underline underline-offset-6">
+                            Learn More
+                        </p>
+                    </div>
+                    <div className="flex flex-col gap-3 group">
+                        <div className="w-full h-full rounded-md mb-2 overflow-hidden pointer-events-none">
+                            <img src={careersBugatti} alt="Career At Bugatti" className="w-full h-full pointer-events-none 
+                                aspect-video object-cover overflow-hidden transition-transform duration-400 group-hover:scale-105"
+                            />
+                        </div>
+                        <h2 className="font-[Barlow_Condensed] tracking-[2px] text-4xl uppercase font-medium">
+                            Careers at Bugatti
+                        </h2>
+                        <p className="font-[Barlow_Condensed] text-xs tracking-[2.5px] uppercase underline underline-offset-6">
+                            Learn More
+                        </p>
+                    </div>
+                </div>
+            </RevealSection>
+            
+            <RevealSection className="font-[Dancing_Script] max-w-7xl h-80 flex items-center justify-start text-center 
+                mx-auto px-4 uppercase  font-bold text-4xl lg:text-6xl">
+                <Typewriter
+                    words={[
+                        "If comparable, it is no longer Bugatti",
+                        "Crafted beyond the limits of possibility",
+                        "Born from speed. Driven by perfection",
+                    ]}
+                    loop
+                    typeSpeed={50}
+                    deleteSpeed={30}
+                    delaySpeed={2500}
+                />
             </RevealSection>
         </div>
     )

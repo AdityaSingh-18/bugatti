@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 
 type Props = {
@@ -11,22 +11,14 @@ export default function RevealSection({
     className,
 }: Props) {
     const ref = useRef<HTMLDivElement>(null);
-
-    const { scrollYProgress } = useScroll({
-        target: ref,
-        offset: ["start end", "end start"],
-    });
-
-    const opacity = useTransform(
-        scrollYProgress,
-        [0, 0.2, 0.3, 0.7, 0.8, 1],
-        [0, 0.2, 1, 1, 0.2, 0]
-    );
+    const isInView = useInView(ref, { once: true, amount: 0.3 });
 
     return (
         <motion.div
             ref={ref}
-            style={{ opacity }}
+            initial={{ opacity: 0, filter: "blur(20px)" }}
+            animate={isInView ? { opacity: 1, filter: "blur(0px)" } : {}}
+            transition={{ duration: 1, ease: "linear" }}
             className={className}
         >
             {children}
