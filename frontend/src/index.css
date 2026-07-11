@@ -1,3 +1,63 @@
 @import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@100;200;300;400;500;600;700;800;900&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Pacifico&family=Dancing+Script&family=Caveat&family=Satisfy&family=Sacramento&family=Great+Vibes&display=swap");
+
 @import "tailwindcss";
+
+@layer components {
+    /* Typography */
+
+    .heading-primary {
+        @apply font-[Barlow_Condensed] uppercase font-medium tracking-[1.5px] text-4xl xl:text-[64px];
+    }
+
+    .heading-secondary {
+        @apply font-[Barlow_Condensed] uppercase font-medium tracking-[2px] text-4xl;
+    }
+
+    .hero-subtitle {
+        @apply font-[Barlow_Condensed] uppercase text-[17px] tracking-[2.5px];
+    }
+
+    .link-text {
+        @apply font-[Barlow_Condensed] uppercase text-xs tracking-[2.5px] underline underline-offset-6;
+    }
+
+    .nav-text {
+        @apply font-[Barlow_Condensed] uppercase tracking-[2.5px];
+    }
+
+    .quote-text {
+        @apply font-[Dancing_Script] uppercase font-bold text-4xl lg:text-6xl;
+    }
+
+    /* Buttons */
+
+    .btn-outline {
+        @apply px-6 py-2.5 rounded-full border border-white text-sm uppercase font-[Barlow_Condensed] tracking-[2px]
+            transition-colors cursor-pointer hover:bg-white hover:text-black;
+    }
+
+    .btn-nav {
+        @apply flex items-center gap-3 px-2 py-1 rounded-sm uppercase hover:bg-white/20 cursor-pointer;
+    }
+
+    /* Images */
+
+    .image-hover {
+        @apply transition-transform duration-500 group-hover:scale-105;
+    }
+
+    .card-image {
+        @apply aspect-video object-cover rounded-md;
+    }
+
+    /* Layout */
+
+    .section {
+        @apply max-w-7xl mx-auto px-4 sm:px-8 lg:px-4 py-14;
+    }
+
+    .section-title {
+        @apply font-[Barlow_Condensed] uppercase font-medium tracking-[1.5px] text-4xl xl:text-[64px] mb-12;
+    }
+}
