@@ -1,6 +1,8 @@
+import { useState } from "react";
+
 import RevealSection from "../lib/RevealSection";
 
-import { ShoppingBag } from "lucide-react";
+import { Heart, MessageCircle, ShoppingBag } from "lucide-react";
 
 import { bugatti } from "../assets/svgs/bugatti";
 import Veyron_FKP from "../assets/svgs/Veyron_FKP.svg";
@@ -9,15 +11,33 @@ import bugattiVideo from "../assets/videos/bugattiVideo.mp4";
 import Solitaire from "../assets/svgs/Solitaire.svg";
 import solitaireVideo from "../assets/videos/solitaireVideo.mp4";
 
-import discoverBugatti from "../assets/images/discoverBugatti.avif"
-import ourHistory from "../assets/images/ourHistory.avif"
-import careersBugatti from "../assets/images/careersBugatti.avif"
+import { laMaisonData } from "../data/laMaisonData.tsx";
 
 import { Typewriter } from "react-simple-typewriter";
 
 import {ourCarsData} from "../data/ourCarsData.tsx";
 
+import chironMacaron from "../assets/images/chironMacaron.avif";
+
+import { postData } from "../data/postData.tsx";
+
+import { bugatti2 } from "../assets/svgs/bugatti2.tsx";
+
+import linkedin from "../assets/svgs/linkedin.svg";
+import twitter from "../assets/svgs/twitter.svg";
+import instagram from "../assets/svgs/instagram.svg";
+import youtube from "../assets/svgs/youtube.svg";
+
+type langOptions = "English" | "Frencais";
+
 export const Home = () => {
+    const [mouse, setMouse] = useState({ x: 0, y: 0 });
+    const [activeLang, setActiveLang] = useState<langOptions>("English");
+
+    const handleActiveLang = (lang: langOptions) => {
+        if(lang === "English")    setActiveLang("English");
+        else    setActiveLang("Frencais");
+    }
     return (
         <div className="bg-black text-white">
             <RevealSection className="group relative w-full h-full pb-16 overflow-hidden">
@@ -114,55 +134,27 @@ export const Home = () => {
                     La Maison Bugatti
                 </h1>
                 
-                <div className="grid grid lg:grid-cols-3 gap-12 lg:gap-8">
-                    <div className="flex flex-col gap-3 group">
-                        <div className="w-full h-full rounded-md mb-2 overflow-hidden pointer-events-none">
-                            <img 
-                                src={discoverBugatti} 
-                                alt="Discover Bugatti" 
-                                className="aspect-video object-cover transition-transform duration-400 
-                                    group-hover:scale-105"
-                            />
-                        </div>
-                        <h2 className="font-[Barlow_Condensed] tracking-[2px]  text-4xl uppercase font-medium">
-                            Discover Bugatti
-                        </h2>
-                        <p className="font-[Barlow_Condensed] text-xs tracking-[2.5px] uppercase underline underline-offset-6">
-                            Learn More
-                        </p>
-                    </div>
-                    <div className="flex flex-col gap-3 group">
-                        <div className="w-full h-full rounded-md mb-2 overflow-hidden pointer-events-none">
-                            <img 
-                                src={ourHistory} 
-                                alt="ourHistory" 
-                                className="aspect-video object-cover transition-transform duration-400 
-                                    group-hover:scale-105"
-                            />
-                        </div>
-                        <h2 className="font-[Barlow_Condensed] tracking-[2px] text-4xl uppercase font-medium">
-                            Our History
-                        </h2>
-                        <p className="font-[Barlow_Condensed] text-xs tracking-[2.5px] uppercase underline underline-offset-6">
-                            Learn More
-                        </p>
-                    </div>
-                    <div className="flex flex-col gap-3 group">
-                        <div className="w-full h-full rounded-md mb-2 overflow-hidden pointer-events-none">
-                            <img 
-                                src={careersBugatti} 
-                                alt="Career At Bugatti" 
-                                className="aspect-video object-cover transition-transform duration-400 
-                                    group-hover:scale-105"
-                            />
-                        </div>
-                        <h2 className="font-[Barlow_Condensed] tracking-[2px] text-4xl uppercase font-medium">
-                            Careers at Bugatti
-                        </h2>
-                        <p className="font-[Barlow_Condensed] text-xs tracking-[2.5px] uppercase underline underline-offset-6">
-                            Learn More
-                        </p>
-                    </div>
+                <div className="grid lg:grid-cols-3 gap-12 lg:gap-8">
+                    {laMaisonData.map((v) => {
+                        return (
+                            <div className="flex flex-col gap-2 group">
+                                <div className="w-full h-full rounded-md mb-1 lg:mb-2 overflow-hidden pointer-events-none">
+                                    <img 
+                                        src={v.img}
+                                        alt={v.alt} 
+                                        className="aspect-video object-cover transition-transform duration-400 
+                                            group-hover:scale-105"
+                                    />
+                                </div>
+                                <h2 className="font-[Barlow_Condensed] tracking-[2px] text-2xl lg:text-4xl uppercase font-medium">
+                                    {v.text}
+                                </h2>
+                                <p className="font-[Barlow_Condensed] text-xs tracking-[2.5px] uppercase underline underline-offset-6">
+                                    Learn More
+                                </p>
+                            </div>
+                        )}
+                    )}
                 </div>
             </RevealSection>
             
@@ -229,6 +221,266 @@ export const Home = () => {
                     </div>
                 </div>
             </RevealSection>
+
+            <RevealSection className="max-w-7xl mx-auto py-12 px-4 sm:px-8 lg:px-4">
+                <h1 className="font-[Barlow_Condensed] font-medium tracking-[2px] uppercase text-4xl xl:text-[64px] 
+                    tracking-[1.5px] mb-4"
+                >
+                    Bugatti sur mesure
+                </h1>
+
+                <p className="text-sm lg:text-lg font-medium mb-12">
+                    The pinnacle of automotive engineering and ultra-luxury lifestyle.
+                </p>
+                
+                <div className="border border-white/20 rounded-md">
+                    <div className="grid lg:grid-cols-2">
+                        <div className="group max-h-screen h-full w-full overflow-hidden">
+                            <img 
+                                src={chironMacaron} 
+                                alt="Chiron Macaron" 
+                                className="w-full h-full pointer-events-none object-cover transition-transform duration-400 
+                                    group-hover:scale-105"
+                            />
+                        </div>
+                        
+                        <div className="flex flex-col items-start justify-between gap-6 md:gap-12 p-6 md:p-12 bg-white/10">
+                            <div className="flex flex-col items-start justify-start gap-3 md:gap-6">
+                                <div className="text-[42px] lg:text-6xl font-[Barlow_Condensed] leading-none tracking-[1.5px] uppercase">
+                                    Heritage, craftsmanship and innovation
+                                </div>
+                                
+                                <div className="max-w-[70%] text-md lg:text-lg leading-tight font-[Barlow_Condensed] tracking-[1.5px]">
+                                    At BUGATTI, we translate our customers' visions to create unique pieces of 
+                                    personalized automotive art.
+                                </div>
+                            </div>
+
+                            <div className="text-[13px] uppercase font-[Barlow_Condensed] tracking-[2px] underline underline-offset-5">
+                                Learn More about sur mesure
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </RevealSection>
+
+            <RevealSection className="max-w-7xl mx-auto pt-14 pb-50 px-4 sm:px-8 lg:px-4">
+                <h1 className="font-[Barlow_Condensed] font-medium tracking-[2px] uppercase 
+                    text-4xl xl:text-[64px] tracking-[1.5px] mb-12"
+                >
+                    Bugatti Live
+                </h1>
+
+                <div className="grid grid-cols-3 gap-3 lg:gap-6">
+                    {postData.map((post) => {
+                        return (
+                            <div className="max-h-[64vh] relative overflow-hidden rounded-md">
+                                <img src={post.img} alt={post.imgAlt} className="w-full h-full object-cover object-center" />
+                                <div className="absolute bottom-3 left-3">
+                                    <div className="flex items-center gap-2">
+                                        <div className="flex items-center gap-1">
+                                            <Heart size={16} className="fill-white" />
+                                            {post.like}
+                                        </div>
+                                        <div className="flex items-center gap-1 text-sm">
+                                            <MessageCircle size={16} className="fill-white" />
+                                            {post.comment}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )})
+                    }
+                </div>
+
+                <div className="flex justify-center">
+                    <button className="mt-10 text-sm text-center font-[Barlow_Condensed] tracking-[2px] border 
+                        border-white uppercase px-6 py-2.5 cursor-pointer hover:text-black hover:bg-white rounded-3xl">
+                        <span className="font-semibold">
+                            Load more post
+                        </span>
+                    </button>
+                </div>
+            </RevealSection>
+
+            <div className="bg-grey-dark/1 text-white/80 px-4 pt-8 pb-2 lg:px-12 pt-16">
+                <div className="max-w-7xl mx-auto">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-4 mb-12">
+                        <div className="flex flex-col gap-0.5 uppercase">
+                            <h3 className="text-[17px] font-[Barlow_Condensed] tracking-widest text-white/50">
+                                HYPER SPORTS CARS
+                            </h3>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Tourbillon
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                W16 Mistral
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Bolide
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Chiron
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                La Voiture Noire
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Divo
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Centodieci
+                            </div>
+                        </div>
+                        <div className="flex flex-col gap-0.5">
+                            <h3 className="text-[17px] font-[Barlow_Condensed] uppercase tracking-widest text-white/50">
+                                La Marque
+                            </h3>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Discover BUGATTI
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Careers
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Newsroom
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Classic Icons
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Historic Models
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Racing Legends
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Les Patrons
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                La Maison Pur Sang
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Sur Mesure
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Dealer Finder
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Contact
+                            </div>
+                        </div>
+                        <div className="flex flex-col gap-0.5">
+                            <h3 className="text-[17px] font-[Barlow_Condensed] uppercase tracking-widest text-white/50">
+                                Lifestyle
+                            </h3>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Art of Living
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Apparel & Accessories
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Watches & Jewellery
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Collectibles & Model Cars
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Store
+                            </div>
+                        </div>
+                        <div className="flex flex-col gap-0.5">
+                            <h3 className="text-[17px] font-[Barlow_Condensed] uppercase tracking-widest text-white/50">
+                                Customer Service
+                            </h3>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Individual Service and Contact
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Maintenance
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Service Partner Network
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Passeport Tranquillite
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Warrantly
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Roadside Assistance
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                Genuine Parts
+                            </div>
+                            <div className="font-[Barlow_Condensed] tracking-wide font-medium">
+                                BUGATTI Accessories
+                            </div>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="lg:col-span-3 flex flex-col gap-4 mb-8">
+                            <div className="text-white grid lg:grid-cols-2 text-lg gap-1.5 font-[Barlow_Condensed] tracking-wide font-semibold">
+                                © 2026  BUGATTI Automobiles S.A.S.
+                            </div>
+                            <div className="text-sm font-semibold flex flex-wrap gap-x-9 gap-y-1.5">
+                                <span>Legal Notice</span>
+                                <span>Privacy Policy</span>
+                                <span>Cookie Policy</span>
+                                <span>Privacy Settings</span>
+                                <span>Compliance & Whistleblower</span>
+                                <span>Fuel Consumption</span>
+                                <span>Modern Slavery Statement</span>
+                                <span>Gender Equality Index</span>
+                            </div>
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <h3 className="text-[17px] font-[Barlow_Condensed] uppercase tracking-wider 
+                                text-white font-semibold">
+                                Language
+                            </h3>
+                            <div className="text-[15px] flex items-center gap-6">
+                                <div 
+                                    onClick={() => handleActiveLang("English")} 
+                                    className={`${activeLang === "English" ? "text-white/50" : "text-white"}`}
+                                >
+                                    English
+                                </div>
+                                <div 
+                                    onClick={() => handleActiveLang("Frencais")} 
+                                    className={`${activeLang === "Frencais" ? "text-white/50" : "text-white"}`}
+                                >
+                                    French
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex flex-wrap gap-0.5 mb-20">
+                            <img src={linkedin} alt="LinkedIn logo" className="h-8 w-8" />
+                            <img src={instagram} alt="Instagram logo" className="h-8 w-8" />
+                            <img src={twitter} alt="Twitter logo" className="h-8 w-8" />
+                            <img src={youtube} alt="Youtube logo" className="h-8 w-8" />
+                        </div>
+                    </div>
+                </div>
+
+                <div onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+
+                    setMouse({
+                        x: e.clientX - rect.left,
+                        y: e.clientY - rect.top,
+                        });
+                    }}
+                    style={{
+                        maskImage: `radial-gradient(circle at ${mouse.x}px ${mouse.y}px, rgb(0,0,0)_0%, rgba(0,0,0,0)_60%))`,
+                        WebkitMaskImage: `radial-gradient(circle at ${mouse.x}px ${mouse.y}px, white 0%, transparent 450px)`,
+                    }}
+                >
+                    {bugatti2}
+                </div>
+            </div>
         </div>
     )
 };
