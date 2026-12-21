@@ -138,7 +138,7 @@ export const Home = () => {
                 <div className="grid lg:grid-cols-3 gap-12 lg:gap-8">
                     {laMaisonData.map((v) => {
                         return (
-                            <div className="flex flex-col gap-2 group">
+                            <div key={v.id} className="flex flex-col gap-2 group">
                                 <div className="w-full h-full rounded-md mb-1 lg:mb-2 overflow-hidden pointer-events-none">
                                     <img 
                                         src={v.img}
@@ -206,7 +206,7 @@ export const Home = () => {
                                                 className="h-28 invert" 
                                             />
                                         </div>
-                                        <div className="absolute z-10 bottom-10 w-full flex flex-col items-center justify center 
+                                        <div className="absolute z-10 bottom-10 w-full flex flex-col items-center justify-center 
                                             text-[13px] uppercase font-[Barlow_Condensed] tracking-[2px] underline underline-offset-5">
                                             Learn More
                                         </div>
@@ -274,7 +274,7 @@ export const Home = () => {
                 <div className="grid grid-cols-3 gap-3 lg:gap-6">
                     {postData.map((post) => {
                         return (
-                            <div className="max-h-[64vh] relative overflow-hidden rounded-md">
+                            <div key={post.id} className="max-h-[64vh] relative overflow-hidden rounded-md">
                                 <img src={post.img} alt={post.imgAlt} className="w-full h-full object-cover object-center" />
                                 <div className="absolute bottom-3 left-3">
                                     <div className="flex items-center gap-2">

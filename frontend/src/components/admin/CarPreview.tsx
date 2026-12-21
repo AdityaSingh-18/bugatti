@@ -107,7 +107,7 @@ export const CarPreview = () => {
                             }}
                         >
                             <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-                                {currentCar.imgAlt}
+                                {currentCar.name}
                             </h3>
 
                             <p className="mt-1 text-sm text-white/80">
@@ -126,7 +126,7 @@ export const CarPreview = () => {
                             key={car.id}
                             type="button"
                             onClick={() => setCurrentIndex(index)}
-                            aria-label={`View ${car.imgAlt}`}
+                            aria-label={`View ${car.name}`}
                             aria-pressed={currentIndex === index}
                             className="flex items-center justify-center h-7 min-w-6 cursor-pointer"
                         >

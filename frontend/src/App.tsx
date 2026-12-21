@@ -5,8 +5,11 @@ import { AdminLayout } from "./layouts/AdminLayout";
 
 import { Home } from "./pages/Home";
 import { Dashboard } from "./pages/admin/Dashboard";
+import { Cars } from "./pages/admin/Cars";
 
 import { adminNavigation } from "./data/adminNavigation";
+
+const implementedRoutes = ["/admin", "/admin/cars"];
 
 export const App = () => {
     return (
@@ -18,9 +21,11 @@ export const App = () => {
 
                 <Route path="/admin" element={<AdminLayout />}>
                     <Route index element={<Dashboard />} />
+                    <Route path="cars" element={<Cars />} />
+
                     {adminNavigation
                         .flatMap((group) => group.items)
-                        .filter((item) => item.path !== "/admin")
+                        .filter((item) => !implementedRoutes.includes(item.path))
                         .map((item) => (
                             <Route
                                 key={item.path}
