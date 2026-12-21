@@ -3,9 +3,12 @@ import { motion, useReducedMotion } from "framer-motion";
 
 import { CarFilters, type CarFilterState } from "../../components/admin/cars/CarFilters";
 import { CarTable } from "../../components/admin/cars/CarTable";
-import { Plus } from "lucide-react";
-import type { Car } from "../../types/car";
 import { CarForm } from "../../components/admin/cars/CarForm";
+import { DeleteCarDialog } from "../../components/admin/cars/DeleteCarDialog";
+
+import { Plus } from "lucide-react";
+
+import type { Car } from "../../types/car";
 import { ourCarsData } from "../../data/ourCarsData";
 
 const initialFilters: CarFilterState = {
@@ -20,9 +23,10 @@ export const Cars = () => {
     const [view, setView] = useState<"list" | "grid">("list");
     const [cars, setCars] = useState<Car[]>(ourCarsData);
     const [editor, setEditor] = useState<Car | "new" | null>(null);
+    const [carToDelete, setCarToDelete] = useState<Car | null>(null);
+
     const localFiles = useRef(new Set<string>());
 
-    // Only release URLs created here. Imported assets belong to Vite.
     useEffect(() => {
         const urls = localFiles.current;
         return () => {
@@ -58,6 +62,35 @@ export const Cars = () => {
         setEditor(null);
     };
 
+    const handleTogglePublish = (id: number) => {
+        setCars((prev) =>
+            prev.map((car) =>
+                car.id === id
+                    ? {
+                        ...car,
+                        isPublished: !car.isPublished,
+                    }
+                    : car
+            )
+        );
+    };
+
+    const handleDeleteCar = () => {
+        if (!carToDelete)  return;
+
+        setCars((prev) =>
+            prev
+                .filter((car) => car.id !== carToDelete.id)
+                .sort((a, b) => a.displayOrder - b.displayOrder)
+                .map((car, index) => ({
+                    ...car,
+                    displayOrder: index + 1,
+                }))
+        );
+
+        setCarToDelete(null);
+    };
+
     const query = filters.search.trim().toLowerCase();
     const hasFilters = Boolean(query) || filters.status !== "all" || filters.media !== "all";
 
@@ -70,7 +103,6 @@ export const Cars = () => {
         return matchesText && matchesMedia;
     });
 
-    // Show the number of results each status button would return.
     const published = matches.filter((car) => car.isPublished).length;
     const visibleCars = matches
         .filter((car) => filters.status === "all" ||
@@ -136,7 +168,14 @@ export const Cars = () => {
                     )}
                 </div>
 
-                <CarTable cars={visibleCars} view={view} hasFilters={hasFilters} onEdit={setEditor} />
+                <CarTable
+                    cars={visibleCars}
+                    view={view}
+                    hasFilters={hasFilters}
+                    onEdit={setEditor}
+                    onDelete={setCarToDelete}
+                    onTogglePublish={handleTogglePublish}
+                />
             </motion.section>
 
             {editor && (
@@ -146,6 +185,14 @@ export const Cars = () => {
                     previewFile={previewFile}
                     onCancel={() => setEditor(null)}
                     onSave={saveCar}
+                />
+            )}
+
+            {carToDelete && (
+                <DeleteCarDialog
+                    car={carToDelete}
+                    onCancel={() => setCarToDelete(null)}
+                    onConfirm={handleDeleteCar}
                 />
             )}
         </div>
