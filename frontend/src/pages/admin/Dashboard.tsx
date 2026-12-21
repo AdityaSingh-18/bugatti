@@ -1,4 +1,6 @@
 import { StatCard } from "../../components/admin/StatCard";
+import { ContentOverview } from "../../components/admin/ContentOverview";
+
 import { dashboardStats } from "../../data/dashboardData";
 
 export const Dashboard = () => {
@@ -32,6 +34,10 @@ export const Dashboard = () => {
                     />
                 ))}
             </section>
+
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-6 items-start">
+                <ContentOverview />
+            </div>
         </div>
     );
 };

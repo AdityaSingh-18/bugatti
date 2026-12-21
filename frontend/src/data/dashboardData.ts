@@ -5,6 +5,8 @@ import {
     Quote,
 } from "lucide-react";
 
+import { adminNavigation } from "./adminNavigation";
+
 import { ourCarsData } from "./ourCarsData";
 import { laMaisonData } from "./laMaisonData";
 import { postData } from "./postData";
@@ -48,3 +50,21 @@ export const dashboardStats = [
         iconColor: "text-[#A15F58]",
     },
 ];
+
+const contentDescriptions: Record<string, string> = {
+    "/admin/hero": "Manage homepage banners and videos",
+    "/admin/la-maison": "Manage brand stories and heritage cards",
+    "/admin/cars": "Manage car models, images and videos",
+    "/admin/quotes": "Manage animated typewriter quotes",
+    "/admin/sur-mesure": "Manage customization section content",
+    "/admin/posts": "Manage social media posts",
+    "/admin/footer": "Manage footer links and navigation",
+};
+
+export const dashboardContent = adminNavigation
+    .filter((group) => group.title === "Content")
+    .flatMap((group) => group.items)
+    .map((item) => ({
+        ...item,
+        description: contentDescriptions[item.path],
+    }));
