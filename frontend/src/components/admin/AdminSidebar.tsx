@@ -1,20 +1,38 @@
 import { Link, NavLink } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 
 import { adminNavigation } from "../../data/adminNavigation";
 
-export const AdminSidebar = () => {
+type Props = {
+    onClose?: () => void;
+};
+
+export const AdminSidebar = ({ onClose }: Props) => {
     return (
-        <aside className="flex flex-col w-68 h-full shrink-0 bg-admin-sidebar border-r border-admin-border">
+        <aside className="flex flex-col w-68 max-w-full h-full shrink-0 bg-admin-sidebar border-r border-admin-border">
 
-            <div className="px-7 py-6">
-                <h1 className="text-2xl font-bold tracking-[4px] text-admin-text">
-                    BUGATTI
-                </h1>
+            <div className="flex items-center justify-between px-7 py-6">
+                <div>
+                    <h1 className="text-2xl font-bold tracking-[4px] text-admin-text">
+                        BUGATTI
+                    </h1>
 
-                <p className="mt-1 text-xs tracking-wide text-admin-muted">
-                    Content Management System
-                </p>
+                    <p className="mt-1 text-xs tracking-wide text-admin-muted">
+                        Content Management System
+                    </p>
+                </div>
+
+                {onClose && (
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Close sidebar"
+                        className="p-2 rounded-lg cursor-pointer text-admin-muted hover:text-admin-primary hover:bg-admin-card
+                            transition-colors duration-200"
+                    >
+                        <X size={20} strokeWidth={1.7} />
+                    </button>
+                )}
             </div>
 
             <nav
@@ -36,6 +54,7 @@ export const AdminSidebar = () => {
                                     <NavLink
                                         key={item.path}
                                         to={item.path}
+                                        onClick={onClose}
                                         end={item.path === "/admin"}
                                         className={({ isActive }) =>
                                             `group flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm
@@ -64,6 +83,7 @@ export const AdminSidebar = () => {
             <div className="p-5 border-t border-admin-border">
                 <Link
                     to="/"
+                    onClick={onClose}
                     className="group flex items-center justify-between px-4 py-3.5 rounded-xl text-sm font-medium
                         bg-admin-card text-admin-primary border border-admin-border hover:bg-admin-primary-light
                         transition-colors duration-200"

@@ -1,6 +1,6 @@
 export const Dashboard = () => {
     return (
-        <div className="p-6 md:px-8">
+        <div className="px-6 py-4 md:px-8">
             <h1 className="text-3xl font-semibold tracking-tight">
                 Dashboard
             </h1>

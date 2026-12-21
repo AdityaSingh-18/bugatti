@@ -1,14 +1,12 @@
-import {
-    BrowserRouter,
-    Routes,
-    Route,
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import { HomeLayout } from "./layouts/HomeLayout";
+import { AdminLayout } from "./layouts/AdminLayout";
 
 import { Home } from "./pages/Home";
 import { Dashboard } from "./pages/admin/Dashboard";
 
-import { HomeLayout } from "./layouts/HomeLayout";
-import { AdminLayout } from "./layouts/AdminLayout";
+import { adminNavigation } from "./data/adminNavigation";
 
 export const App = () => {
     return (
@@ -20,6 +18,28 @@ export const App = () => {
 
                 <Route path="/admin" element={<AdminLayout />}>
                     <Route index element={<Dashboard />} />
+                    {adminNavigation
+                        .flatMap((group) => group.items)
+                        .filter((item) => item.path !== "/admin")
+                        .map((item) => (
+                            <Route
+                                key={item.path}
+                                path={item.path}
+                                element={
+                                    <div className="p-6 md:p-10">
+                                        <h1 className="text-3xl font-semibold
+                                            tracking-tight">
+                                            {item.name}
+                                        </h1>
+
+                                        <p className="mt-2 text-sm text-admin-muted">
+                                            This section is under development.
+                                        </p>
+                                    </div>
+                                }
+                            />
+                        ))
+                    }
                 </Route>
             </Routes>
         </BrowserRouter>
