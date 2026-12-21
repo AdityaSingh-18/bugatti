@@ -1,5 +1,6 @@
 import { StatCard } from "../../components/admin/StatCard";
 import { ContentOverview } from "../../components/admin/ContentOverview";
+import { CarPreview } from "../../components/admin/CarPreview";
 
 import { dashboardStats } from "../../data/dashboardData";
 
@@ -35,8 +36,9 @@ export const Dashboard = () => {
                 ))}
             </section>
 
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-6 items-start">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-6 items-stretch">
                 <ContentOverview />
+                <CarPreview />
             </div>
         </div>
     );
