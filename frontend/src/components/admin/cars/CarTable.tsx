@@ -1,8 +1,9 @@
-import { Car as CarIcon, Image, SearchX, Video } from "lucide-react";
+import { Car as CarIcon, Image, Pencil, SearchX, Video } from "lucide-react";
 import type { Car } from "../../../types/car";
 
 type Props = {
     cars: Car[];
+    onEdit: (car: Car) => void;
     view: "list" | "grid";
     hasFilters: boolean;
 };
@@ -55,7 +56,22 @@ const Thumbnail = ({ car, large = false }: { car: Car; large?: boolean }) => (
     </div>
 );
 
-export const CarTable = ({ cars, view, hasFilters }: Props) => {
+export const CarTable = ({ cars, view, hasFilters, onEdit }: Props) => {
+    const editButton = (car: Car) => (
+        <button
+            type="button"
+            aria-label={`Edit ${car.name}`}
+            title="Edit car"
+            onClick={() => onEdit(car)}
+            className="inline-grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl
+                border border-admin-border bg-admin-card text-admin-primary transition-colors
+                hover:border-admin-primary/30 hover:bg-admin-primary-light focus-visible:outline-2
+                focus-visible:outline-offset-2 focus-visible:outline-admin-primary"
+        >
+            <Pencil size={16} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+    );
+
     if (!cars.length) {
         const Icon = hasFilters ? SearchX : CarIcon;
 
@@ -87,7 +103,10 @@ export const CarTable = ({ cars, view, hasFilters }: Props) => {
                         <div className="flex flex-wrap items-center justify-between gap-2 border-t
                             border-admin-border px-4 py-3">
                             <Media car={car} />
-                            <Status car={car} />
+                            <div className="ml-auto flex items-center gap-2">
+                                <Status car={car} />
+                                {editButton(car)}
+                            </div>
                         </div>
                     </li>
                 ))}
@@ -97,14 +116,15 @@ export const CarTable = ({ cars, view, hasFilters }: Props) => {
 
     return (
         <>
-            <table className="hidden w-full table-fixed text-left @[42rem]:table">
+            <table className="hidden w-full table-fixed text-left @[46rem]:table">
                 <caption className="sr-only">Cars in homepage order</caption>
                 <thead className="bg-admin-bg/75 text-[11px] tracking-[0.1em] text-admin-muted uppercase">
                     <tr>
                         <th scope="col" className="w-20 py-3 pl-6 font-semibold">Order</th>
                         <th scope="col" className="py-3 pr-4 font-semibold">Model</th>
                         <th scope="col" className="w-36 py-3 font-semibold">Media</th>
-                        <th scope="col" className="w-36 py-3 pr-6 text-right font-semibold">Status</th>
+                        <th scope="col" className="w-36 py-3 pr-4 text-right font-semibold">Status</th>
+                        <th scope="col" className="w-16"><span className="sr-only">Edit</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -121,13 +141,14 @@ export const CarTable = ({ cars, view, hasFilters }: Props) => {
                                 </div>
                             </td>
                             <td className="py-4"><Media car={car} /></td>
-                            <td className="py-4 pr-6 text-right"><Status car={car} /></td>
+                            <td className="py-4 pr-4 text-right"><Status car={car} /></td>
+                            <td className="pr-6 text-right">{editButton(car)}</td>
                         </tr>
                     ))}
                 </tbody>
             </table>
 
-            <ul className="divide-y divide-admin-border @[42rem]:hidden">
+            <ul className="divide-y divide-admin-border @[46rem]:hidden">
                 {cars.map((car) => (
                     <li key={car.id} className="group p-4 @xl:px-6">
                         <div className="flex items-start gap-3">
@@ -142,7 +163,10 @@ export const CarTable = ({ cars, view, hasFilters }: Props) => {
                         </div>
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                             <Media car={car} />
-                            <Status car={car} />
+                            <div className="ml-auto flex items-center gap-2">
+                                <Status car={car} />
+                                {editButton(car)}
+                            </div>
                         </div>
                     </li>
                 ))}

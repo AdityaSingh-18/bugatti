@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 import { CarFilters, type CarFilterState } from "../../components/admin/cars/CarFilters";
 import { CarTable } from "../../components/admin/cars/CarTable";
+import { Plus } from "lucide-react";
+import type { Car } from "../../types/car";
+import { CarForm } from "../../components/admin/cars/CarForm";
 import { ourCarsData } from "../../data/ourCarsData";
 
 const initialFilters: CarFilterState = {
@@ -15,7 +18,45 @@ export const Cars = () => {
     const reduceMotion = useReducedMotion();
     const [filters, setFilters] = useState(initialFilters);
     const [view, setView] = useState<"list" | "grid">("list");
-    const cars = ourCarsData;
+    const [cars, setCars] = useState<Car[]>(ourCarsData);
+    const [editor, setEditor] = useState<Car | "new" | null>(null);
+    const localFiles = useRef(new Set<string>());
+
+    // Only release URLs created here. Imported assets belong to Vite.
+    useEffect(() => {
+        const urls = localFiles.current;
+        return () => {
+            urls.forEach((url) => URL.revokeObjectURL(url));
+            urls.clear();
+        };
+    }, []);
+
+    useEffect(() => {
+        if (editor) return;
+        const used = new Set(cars.flatMap(({ img, logo, video }) => [img, logo, video]));
+        for (const url of localFiles.current) {
+            if (!used.has(url)) {
+                URL.revokeObjectURL(url);
+                localFiles.current.delete(url);
+            }
+        }
+    }, [cars, editor]);
+
+    const previewFile = (file: File) => {
+        const url = URL.createObjectURL(file);
+        localFiles.current.add(url);
+        return url;
+    };
+
+    const saveCar = (car: Car) => {
+        if (editor === "new") {
+            setCars([...cars, car]);
+            setFilters(initialFilters);
+        } else {
+            setCars(cars.map((item) => item.id === car.id ? car : item));
+        }
+        setEditor(null);
+    };
 
     const query = filters.search.trim().toLowerCase();
     const hasFilters = Boolean(query) || filters.status !== "all" || filters.media !== "all";
@@ -38,13 +79,25 @@ export const Cars = () => {
 
     return (
         <div className="@container px-4 py-4 sm:px-6 md:px-8">
-            <header className="mb-6">
-                <h1 className="text-2xl font-semibold tracking-tight text-admin-text sm:text-3xl">
-                    Hyper Sports Cars
-                </h1>
-                <p className="mt-2 text-sm text-admin-muted">
-                    Review the models, media and display order for your homepage.
-                </p>
+            <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-semibold tracking-tight text-admin-text sm:text-3xl">
+                        Hyper Sports Cars
+                    </h1>
+                    <p className="mt-2 text-sm text-admin-muted">
+                        Review the models, media and display order for your homepage.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => setEditor("new")}
+                    className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl
+                        bg-admin-primary px-4 text-sm font-medium text-white shadow-sm transition-colors
+                        hover:bg-admin-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2
+                        focus-visible:outline-admin-primary"
+                >
+                    <Plus size={18} aria-hidden="true" /> Add car
+                </button>
             </header>
 
             <motion.section
@@ -83,8 +136,18 @@ export const Cars = () => {
                     )}
                 </div>
 
-                <CarTable cars={visibleCars} view={view} hasFilters={hasFilters} />
+                <CarTable cars={visibleCars} view={view} hasFilters={hasFilters} onEdit={setEditor} />
             </motion.section>
+
+            {editor && (
+                <CarForm
+                    car={editor === "new" ? null : editor}
+                    cars={cars}
+                    previewFile={previewFile}
+                    onCancel={() => setEditor(null)}
+                    onSave={saveCar}
+                />
+            )}
         </div>
     );
 };
