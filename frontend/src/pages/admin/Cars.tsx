@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { ArrowDownUp, Plus } from "lucide-react";
 
 import { CarFilters, type CarFilterState } from "../../components/admin/cars/CarFilters";
 import { CarTable } from "../../components/admin/cars/CarTable";
 import { CarForm } from "../../components/admin/cars/CarForm";
 import { DeleteCarDialog } from "../../components/admin/cars/DeleteCarDialog";
-
-import { Plus } from "lucide-react";
+import { ReorderCarsDialog } from "../../components/admin/cars/ReorderCarsDialog";
 
 import type { Car } from "../../types/car";
 import { ourCarsData } from "../../data/ourCarsData";
@@ -24,6 +24,7 @@ export const Cars = () => {
     const [cars, setCars] = useState<Car[]>(ourCarsData);
     const [editor, setEditor] = useState<Car | "new" | null>(null);
     const [carToDelete, setCarToDelete] = useState<Car | null>(null);
+    const [isReordering, setIsReordering] = useState(false);
 
     const localFiles = useRef(new Set<string>());
 
@@ -54,10 +55,15 @@ export const Cars = () => {
 
     const saveCar = (car: Car) => {
         if (editor === "new") {
-            setCars([...cars, car]);
+            setCars((prev) => [...prev, car]);
+
             setFilters(initialFilters);
         } else {
-            setCars(cars.map((item) => item.id === car.id ? car : item));
+            setCars((prev) =>
+                prev.map((item) =>
+                    item.id === car.id ? car : item
+                )
+            );
         }
         setEditor(null);
     };
@@ -91,6 +97,11 @@ export const Cars = () => {
         setCarToDelete(null);
     };
 
+    const handleSaveOrder = (updatedCars: Car[]) => {
+        setCars(updatedCars);
+        setIsReordering(false);
+    };
+
     const query = filters.search.trim().toLowerCase();
     const hasFilters = Boolean(query) || filters.status !== "all" || filters.media !== "all";
 
@@ -120,16 +131,56 @@ export const Cars = () => {
                         Review the models, media and display order for your homepage.
                     </p>
                 </div>
-                <button
-                    type="button"
-                    onClick={() => setEditor("new")}
-                    className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl
-                        bg-admin-primary px-4 text-sm font-medium text-white shadow-sm transition-colors
-                        hover:bg-admin-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2
-                        focus-visible:outline-admin-primary"
-                >
-                    <Plus size={18} aria-hidden="true" /> Add car
-                </button>
+
+                <div className="flex flex-wrap items-center gap-3">
+                    <button
+                        type="button"
+                        onClick={() => setIsReordering(true)}
+                        disabled={cars.length < 2}
+                        className="inline-flex min-h-11 cursor-pointer
+                            items-center justify-center gap-2 rounded-xl
+                            border border-admin-border bg-admin-card
+                            px-4 text-sm font-medium text-admin-text
+                            shadow-sm transition-all duration-200
+                            enabled:hover:border-admin-primary/30
+                            enabled:hover:bg-admin-primary-light
+                            enabled:hover:text-admin-primary
+                            disabled:cursor-not-allowed disabled:opacity-40
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-admin-primary
+                            motion-safe:enabled:active:scale-[0.98]"
+                    >
+                        <ArrowDownUp
+                            size={17}
+                            strokeWidth={1.8}
+                            aria-hidden="true"
+                        />
+                        Reorder
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setEditor("new")}
+                        className="inline-flex min-h-11 cursor-pointer
+                            items-center justify-center gap-2 rounded-xl
+                            bg-admin-primary px-4 text-sm font-medium
+                            text-white shadow-sm transition-all duration-200
+                            hover:bg-admin-primary-hover
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-admin-primary
+                            motion-safe:active:scale-[0.98]"
+                    >
+                        <Plus
+                            size={18}
+                            strokeWidth={1.8}
+                            aria-hidden="true"
+                        />
+                        Add car
+                    </button>
+
+                </div>
             </header>
 
             <motion.section
@@ -193,6 +244,14 @@ export const Cars = () => {
                     car={carToDelete}
                     onCancel={() => setCarToDelete(null)}
                     onConfirm={handleDeleteCar}
+                />
+            )}
+
+            {isReordering && (
+                <ReorderCarsDialog
+                    cars={cars}
+                    onCancel={() => setIsReordering(false)}
+                    onSave={handleSaveOrder}
                 />
             )}
         </div>
