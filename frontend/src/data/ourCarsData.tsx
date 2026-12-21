@@ -7,7 +7,7 @@ import bugattiCentodieci from "../assets/images/bugattiCentodieci.avif";
 
 import tourbillon from "../assets/images/tourbillon.avif";
 import mistral from "../assets/images/mistral.avif";
-import bolide from "../assets/images/mistral.avif";
+import bolide from "../assets/images/bolide.avif";
 import chiron from "../assets/images/chiron.avif";
 import divo from "../assets/images/divo.avif";
 import centodieci from "../assets/images/centodieci.avif";

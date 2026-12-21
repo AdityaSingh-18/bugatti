@@ -187,7 +187,10 @@ export const Home = () => {
                         <div className="relative w-full max-w-screen-lg mx-auto grid md:grid-cols-2 gap-6 lg:gap-9">
                             {ourCarsData.map((car) => {
                                 return (
-                                    <div className="relative group overflow-hidden w-full h-full rounded-md">
+                                    <div
+                                        key={car.id} 
+                                        className="relative group overflow-hidden w-full h-full rounded-md"
+                                    >
                                         <div className="absolute z-10 h-2/5 inset-x-0 top-0 bg-gradient-to-b from-black/50 to-transparent" />
                                         <img 
                                             src={car.img} 
@@ -195,7 +198,7 @@ export const Home = () => {
                                             className={`object-cover pointer-events-none transition-all 
                                                 duration-400 group-hover:scale-105 ${car.video ? "group-hover:opacity-0" : ""}`}
                                         />
-                                        <div className="absolute z-10 top-10 w-full flex flex-col items-center justify center">
+                                        <div className="absolute z-10 top-10 w-full flex flex-col items-center justify-center">
                                             <div className="w-full text-sm font-[Barlow_Condensed] tracking-[2px] text-center 
                                                 uppercase">
                                                 {car.text}

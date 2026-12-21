@@ -16,7 +16,7 @@ export const laMaisonData = [
         text: "Our History",
     },
     {
-        id:1,
+        id:3,
         img: careersBugatti,
         alt: "Careers At Bugatti",
         text: "Careers at Bugatti",

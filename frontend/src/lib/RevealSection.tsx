@@ -11,7 +11,7 @@ export default function RevealSection({
     className,
 }: Props) {
     const ref = useRef<HTMLDivElement>(null);
-    const isInView = useInView(ref, { once: true, amount: 0.3 });
+    const isInView = useInView(ref, { once: true, amount: "some" });
 
     return (
         <motion.div
