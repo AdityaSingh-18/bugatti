@@ -14,6 +14,7 @@ import solitaireVideo from "../assets/videos/solitaireVideo.mp4";
 import { laMaisonData } from "../data/laMaisonData.tsx";
 
 import { Typewriter } from "react-simple-typewriter";
+import { quotesData } from "../data/quotesData";
 
 import {ourCarsData} from "../data/ourCarsData.tsx";
 
@@ -161,11 +162,7 @@ export const Home = () => {
             <RevealSection className="font-[Dancing_Script] max-w-7xl h-80 flex items-center justify-start text-center 
                 mx-auto px-4 uppercase  font-bold text-4xl lg:text-6xl">
                 <Typewriter
-                    words={[
-                        "If comparable, it is no longer Bugatti",
-                        "Crafted beyond the limits of possibility",
-                        "Born from speed. Driven by perfection",
-                    ]}
+                    words={quotesData}
                     loop
                     typeSpeed={50}
                     deleteSpeed={30}
