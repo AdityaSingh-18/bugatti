@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 
 import { AdminSidebar } from "../components/admin/AdminSidebar";
 import { AdminNavbar } from "../components/admin/AdminNavbar";
+import { AdminToaster } from "../components/admin/AdminToaster";
 
 export const AdminLayout = () => {
     const sidebarRef = useRef<HTMLDialogElement>(null);
@@ -39,10 +40,14 @@ export const AdminLayout = () => {
     return (
         <div className="flex h-dvh overflow-hidden bg-admin-bg text-admin-text font-sans">
 
+            <AdminToaster />
+
+            {/* Desktop Sidebar */}
             <div className="hidden lg:block shrink-0">
                 <AdminSidebar />
             </div>
 
+            {/* Mobile Sidebar */}
             <dialog
                 ref={sidebarRef}
                 aria-label="Admin navigation"
@@ -58,6 +63,7 @@ export const AdminLayout = () => {
                 <AdminSidebar onClose={closeSidebar} />
             </dialog>
 
+            {/* Main Content */}
             <div className="flex flex-col flex-1 min-w-0">
                 <AdminNavbar onMenuClick={openSidebar} />
 

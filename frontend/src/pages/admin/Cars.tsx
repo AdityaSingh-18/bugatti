@@ -11,6 +11,8 @@ import { ReorderCarsDialog } from "../../components/admin/cars/ReorderCarsDialog
 import { useCars } from "../../hooks/useCars";
 import type { Car } from "../../types/car";
 
+import { notify } from "../../lib/toast";
+
 import {
     deleteCar,
     updateCarPublication,
@@ -79,11 +81,21 @@ export const Cars = () => {
             setCars((prev) => [...prev, car]);
 
             setFilters(initialFilters);
+
+            notify.success(
+                "Car added successfully",
+                `${car.name} has been saved as a draft.`
+            );
         } else {
             setCars((prev) =>
                 prev.map((item) =>
                     item.id === car.id ? car : item
                 )
+            );
+
+            notify.success(
+                "Changes saved",
+                `${car.name} has been updated successfully.`
             );
         }
         setEditor(null);
@@ -115,11 +127,24 @@ export const Cars = () => {
                         : item
                 )
             );
+
+            if (updatedCar.isPublished) {
+                notify.success(
+                    "Car published",
+                    `${updatedCar.name} is now visible on the homepage.`
+                );
+            } else {
+                notify.info(
+                    "Car unpublished",
+                    `${updatedCar.name} has been moved to drafts.`
+                );
+            }
         } catch (error) {
-            setActionError(
+            notify.error(
+                "Unable to update publication status",
                 error instanceof Error
                     ? error.message
-                    : "Unable to update publication status."
+                    : "Please try again."
             );
         } finally {
             operationRef.current = false;
@@ -152,6 +177,11 @@ export const Cars = () => {
                         ...car,
                         displayOrder: index + 1,
                     }))
+            );
+
+            notify.success(
+                "Car deleted",
+                `${carToDelete.name} has been removed from your collection.`
             );
 
             setCarToDelete(null);
@@ -213,6 +243,11 @@ export const Cars = () => {
             );
 
             setIsReordering(false);
+
+            notify.success(
+                "Display order updated",
+                "Your car collection has been reordered successfully."
+            );
         } catch (error) {
             setActionError(
                 error instanceof Error
@@ -444,25 +479,6 @@ export const Cars = () => {
                         </div>
 
                         <>
-                            {actionError && !carToDelete && !isReordering && (
-                                <div
-                                    role="alert"
-                                    className="mx-5 my-4 flex items-center justify-between gap-4
-                                        rounded-xl border border-admin-danger/15 bg-admin-danger/5
-                                        px-4 py-3 text-sm text-admin-danger"
-                                >
-                                    <span>{actionError}</span>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => setActionError(null)}
-                                        className="cursor-pointer text-xs font-medium hover:underline"
-                                    >
-                                        Dismiss
-                                    </button>
-                                </div>
-                            )}
-
                             {publishingId !== null && (
                                 <p
                                     role="status"
