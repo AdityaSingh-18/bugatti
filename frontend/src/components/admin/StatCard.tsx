@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 
 type Props = {
     title: string;
-    value: number;
+    value: number | string;
     icon: LucideIcon;
     path: string;
     iconBg: string;

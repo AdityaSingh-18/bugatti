@@ -2,12 +2,24 @@ import { StatCard } from "../../components/admin/StatCard";
 import { ContentOverview } from "../../components/admin/ContentOverview";
 import { CarPreview } from "../../components/admin/CarPreview";
 
-import { dashboardStats } from "../../data/dashboardData";
+import { getDashboardStats } from "../../data/dashboardData";
+
+import { useCars } from "../../hooks/useCars";
 
 export const Dashboard = () => {
+    const {
+        cars,
+        isLoading,
+        error,
+        refetch,
+    } = useCars("admin");
+
+    const dashboardStats = getDashboardStats(
+        isLoading || error ? "—" : cars.length
+    );
+
     return (
         <div className="px-6 py-4 md:px-8">
-
             <div className="mb-6">
                 <h1 className="text-3xl font-semibold tracking-tight">
                     Dashboard
@@ -38,7 +50,49 @@ export const Dashboard = () => {
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-6 items-stretch">
                 <ContentOverview />
-                <CarPreview />
+
+                {isLoading ? (
+                    <div
+                        role="status"
+                        aria-label="Loading car preview"
+                        className="flex min-h-80 flex-col gap-4 rounded-2xl border border-admin-border bg-admin-card
+                            p-5 shadow-admin-card"
+                    >
+                        <div className="h-6 w-40 rounded-lg
+                            bg-admin-sidebar motion-safe:animate-pulse"
+                        />
+
+                        <div className="min-h-64 flex-1 rounded-xl
+                            bg-admin-sidebar motion-safe:animate-pulse"
+                        />
+
+                        <div className="h-5 w-28 rounded-lg
+                            bg-admin-sidebar motion-safe:animate-pulse"
+                        />
+                    </div>
+                ) : error ? (
+                    <div
+                        role="alert"
+                        className="flex min-h-80 flex-col items-center justify-center gap-4 rounded-2xl border
+                            border-admin-border bg-admin-card p-6 shadow-admin-card"
+                    >
+                        <p className="text-sm text-admin-muted">
+                            Unable to load the car collection.
+                        </p>
+
+                        <button
+                            type="button"
+                            onClick={refetch}
+                            className="cursor-pointer rounded-xl bg-admin-primary-light px-5 py-2.5
+                                text-sm font-medium text-admin-primary transition-colors duration-200
+                                hover:bg-admin-primary hover:text-white"
+                        >
+                            Try again
+                        </button>
+                    </div>
+                ) : (
+                    <CarPreview cars={cars} />
+                )}
             </div>
         </div>
     );

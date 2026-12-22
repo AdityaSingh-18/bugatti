@@ -1,6 +1,6 @@
 import { Typewriter } from "react-simple-typewriter";
 
-import RevealSection from "../../../lib/RevealSection";
+import RevealSection from "../../animations/RevealSection";
 
 import { quotesData } from "../../../data/quotesData";
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDownUp, Plus } from "lucide-react";
+import { ArrowDownUp, Plus, RefreshCw } from "lucide-react";
 
 import { CarFilters, type CarFilterState } from "../../components/admin/cars/CarFilters";
 import { CarTable } from "../../components/admin/cars/CarTable";
@@ -8,8 +8,8 @@ import { CarForm } from "../../components/admin/cars/CarForm";
 import { DeleteCarDialog } from "../../components/admin/cars/DeleteCarDialog";
 import { ReorderCarsDialog } from "../../components/admin/cars/ReorderCarsDialog";
 
+import { useCars } from "../../hooks/useCars";
 import type { Car } from "../../types/car";
-import { ourCarsData } from "../../data/ourCarsData";
 
 const initialFilters: CarFilterState = {
     search: "",
@@ -19,9 +19,17 @@ const initialFilters: CarFilterState = {
 
 export const Cars = () => {
     const reduceMotion = useReducedMotion();
+
+    const {
+        cars,
+        setCars,
+        isLoading,
+        error,
+        refetch,
+    } = useCars("admin");
+
     const [filters, setFilters] = useState(initialFilters);
     const [view, setView] = useState<"list" | "grid">("list");
-    const [cars, setCars] = useState<Car[]>(ourCarsData);
     const [editor, setEditor] = useState<Car | "new" | null>(null);
     const [carToDelete, setCarToDelete] = useState<Car | null>(null);
     const [isReordering, setIsReordering] = useState(false);
@@ -37,7 +45,7 @@ export const Cars = () => {
     }, []);
 
     useEffect(() => {
-        if (editor) return;
+        if (editor)  return;
         const used = new Set(cars.flatMap(({ img, logo, video }) => [img, logo, video]));
         for (const url of localFiles.current) {
             if (!used.has(url)) {
@@ -47,12 +55,14 @@ export const Cars = () => {
         }
     }, [cars, editor]);
 
+    // Media Preview
     const previewFile = (file: File) => {
         const url = URL.createObjectURL(file);
         localFiles.current.add(url);
         return url;
     };
 
+    // Create and Edit Car
     const saveCar = (car: Car) => {
         if (editor === "new") {
             setCars((prev) => [...prev, car]);
@@ -68,6 +78,7 @@ export const Cars = () => {
         setEditor(null);
     };
 
+    // Publish and Unpublish Car
     const handleTogglePublish = (id: number) => {
         setCars((prev) =>
             prev.map((car) =>
@@ -81,6 +92,7 @@ export const Cars = () => {
         );
     };
 
+    // Delete Car
     const handleDeleteCar = () => {
         if (!carToDelete)  return;
 
@@ -97,11 +109,13 @@ export const Cars = () => {
         setCarToDelete(null);
     };
 
+    // Reorder Cars
     const handleSaveOrder = (updatedCars: Car[]) => {
         setCars(updatedCars);
         setIsReordering(false);
     };
 
+    // Search and Filters
     const query = filters.search.trim().toLowerCase();
     const hasFilters = Boolean(query) || filters.status !== "all" || filters.media !== "all";
 
@@ -120,6 +134,8 @@ export const Cars = () => {
             car.isPublished === (filters.status === "published"))
         .sort((a, b) => a.displayOrder - b.displayOrder);
 
+    const actionsDisabled = isLoading || Boolean(error);
+
     return (
         <div className="@container px-4 py-4 sm:px-6 md:px-8">
             <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -136,7 +152,7 @@ export const Cars = () => {
                     <button
                         type="button"
                         onClick={() => setIsReordering(true)}
-                        disabled={cars.length < 2}
+                        disabled={actionsDisabled || cars.length < 2}
                         className="inline-flex min-h-11 cursor-pointer
                             items-center justify-center gap-2 rounded-xl
                             border border-admin-border bg-admin-card
@@ -162,15 +178,17 @@ export const Cars = () => {
                     <button
                         type="button"
                         onClick={() => setEditor("new")}
+                        disabled={actionsDisabled}
                         className="inline-flex min-h-11 cursor-pointer
                             items-center justify-center gap-2 rounded-xl
                             bg-admin-primary px-4 text-sm font-medium
                             text-white shadow-sm transition-all duration-200
-                            hover:bg-admin-primary-hover
+                            enabled:hover:bg-admin-primary-hover
+                            disabled:cursor-not-allowed disabled:opacity-40
                             focus-visible:outline-2
                             focus-visible:outline-offset-2
                             focus-visible:outline-admin-primary
-                            motion-safe:active:scale-[0.98]"
+                            motion-safe:enabled:active:scale-[0.98]"
                     >
                         <Plus
                             size={18}
@@ -183,52 +201,142 @@ export const Cars = () => {
                 </div>
             </header>
 
+            {/* Car Collection */}
             <motion.section
                 aria-label="Car collection"
-                initial={reduceMotion ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, ease: "easeOut" }}
-                className="rounded-2xl border border-admin-border bg-admin-card shadow-admin-card"
+                aria-busy={isLoading}
+                initial={reduceMotion ? false : {
+                    opacity: 0,
+                    y: 6,
+                }}
+                animate={{
+                    opacity: 1,
+                    y: 0,
+                }}
+                transition={{
+                    duration: 0.28,
+                    ease: "easeOut",
+                }}
+                className="rounded-2xl border border-admin-border
+                    bg-admin-card shadow-admin-card"
             >
-                <CarFilters
-                    filters={filters}
-                    onChange={setFilters}
-                    counts={{ all: matches.length, published, draft: matches.length - published }}
-                    view={view}
-                    onViewChange={setView}
-                />
+                {isLoading ? (
+                    <div
+                        role="status"
+                        aria-label="Loading cars"
+                        className="p-5 sm:p-6"
+                    >
+                        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                            <div className="h-11 w-64 rounded-xl bg-admin-sidebar motion-safe:animate-pulse" />
 
-                <div className="flex min-h-12 items-center justify-between gap-2 border-b
-                    border-admin-border px-4 text-xs text-admin-muted @xl:px-6">
-                    <p role="status" aria-atomic="true" className="tabular-nums">
-                        <span className="font-semibold text-admin-text">{visibleCars.length}</span>
-                        {" of "}{cars.length} {cars.length === 1 ? "model" : "models"}
-                    </p>
-                    {hasFilters ? (
+                            <div className="h-11 w-48 rounded-xl bg-admin-sidebar motion-safe:animate-pulse" />
+                        </div>
+
+                        <div className="divide-y divide-admin-border">
+                            {Array.from({ length: 6 }).map((_, index) => (
+                                <div
+                                    key={index}
+                                    className="flex items-center gap-4 py-4 motion-safe:animate-pulse"
+                                >
+                                    <div className="h-16 w-24 shrink-0 rounded-xl bg-admin-sidebar" />
+
+                                    <div className="flex-1 space-y-3">
+                                        <div className="h-4 w-2/3 max-w-48 rounded-md bg-admin-sidebar" />
+                                        <div className="h-3 w-full max-w-64 rounded-md bg-admin-sidebar" />
+                                    </div>
+
+                                    <div className="hidden h-7 w-24rounded-full bg-admin-sidebar sm:block" />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                ) : error ? (
+                    <div
+                        role="alert"
+                        className="flex min-h-96 flex-col items-center justify-center px-6 py-16 text-center"
+                    >
+                        <div className="flex size-14 items-center justify-center rounded-2xl bg-admin-primary-light
+                            text-admin-primary">
+                            <RefreshCw size={24} strokeWidth={1.7} />
+                        </div>
+
+                        <h2 className="mt-5 text-lg font-semibold tracking-tight text-admin-text">
+                            Unable to load cars
+                        </h2>
+
+                        <p className="mt-2 max-w-sm text-sm leading-relaxed text-admin-muted">
+                            We couldn't retrieve your car collection. Please try again.
+                        </p>
+
                         <button
                             type="button"
-                            onClick={() => setFilters(initialFilters)}
-                            className="min-h-10 cursor-pointer rounded font-medium text-admin-primary
-                                underline-offset-4 hover:underline focus-visible:outline-2
-                                focus-visible:outline-offset-2 focus-visible:outline-admin-primary"
+                            onClick={refetch}
+                            className="mt-6 inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-admin-primary
+                                px-5 text-sm font-medium text-white transition-colors duration-200
+                                hover:bg-admin-primary-hover"
                         >
-                            Clear filters
+                            <RefreshCw size={16} strokeWidth={1.8} />
+                            Try again
                         </button>
-                    ) : (
-                        <span>Homepage order</span>
-                    )}
-                </div>
+                    </div>
+                ) : (
+                    <>
+                        <CarFilters
+                            filters={filters}
+                            onChange={setFilters}
+                            counts={{
+                                all: matches.length,
+                                published,
+                                draft: matches.length - published,
+                            }}
+                            view={view}
+                            onViewChange={setView}
+                        />
 
-                <CarTable
-                    cars={visibleCars}
-                    view={view}
-                    hasFilters={hasFilters}
-                    onEdit={setEditor}
-                    onDelete={setCarToDelete}
-                    onTogglePublish={handleTogglePublish}
-                />
+                        <div className="flex min-h-12 items-center justify-between gap-2 border-b border-admin-border
+                            px-4 text-xs text-admin-muted @xl:px-6">
+                            <p
+                                role="status"
+                                aria-atomic="true"
+                                className="tabular-nums"
+                            >
+                                <span className="font-semibold text-admin-text">
+                                    {visibleCars.length}
+                                </span>
+                                {" of "}
+                                {cars.length}
+                                {" "}
+                                {cars.length === 1 ? "model" : "models"}
+                            </p>
+
+                            {hasFilters ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setFilters(initialFilters)}
+                                    className="min-h-10 cursor-pointer rounded font-medium text-admin-primary
+                                        underline-offset-4 hover:underline focus-visible:outline-2
+                                        focus-visible:outline-admin-primary"
+                                >
+                                    Clear filters
+                                </button>
+                            ) : (
+                                <span>Homepage order</span>
+                            )}
+                        </div>
+
+                        <CarTable
+                            cars={visibleCars}
+                            view={view}
+                            hasFilters={hasFilters}
+                            onEdit={setEditor}
+                            onDelete={setCarToDelete}
+                            onTogglePublish={handleTogglePublish}
+                        />
+                    </>
+                )}
             </motion.section>
 
+            {/* Add and Edit Car */}
             {editor && (
                 <CarForm
                     car={editor === "new" ? null : editor}
@@ -239,6 +347,7 @@ export const Cars = () => {
                 />
             )}
 
+            {/* Delete Confirmation */}
             {carToDelete && (
                 <DeleteCarDialog
                     car={carToDelete}
@@ -247,6 +356,7 @@ export const Cars = () => {
                 />
             )}
 
+            {/* Reorder Cars */}
             {isReordering && (
                 <ReorderCarsDialog
                     cars={cars}

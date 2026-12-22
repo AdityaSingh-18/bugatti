@@ -3,15 +3,19 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
-import { ourCarsData } from "../../data/ourCarsData";
+import type { Car } from "../../types/car";
 
-export const CarPreview = () => {
+type Props = {
+    cars: Car[];
+};
+
+export const CarPreview = ({ cars }: Props) => {
     const [currentIndex, setCurrentIndex] = useState(0);
 
     const reduceMotion = useReducedMotion();
 
-    const totalCars = ourCarsData.length;
-    const currentCar = ourCarsData[currentIndex];
+    const totalCars = cars.length;
+    const currentCar = cars[currentIndex];
 
     const handlePrevious = () => {
         setCurrentIndex((prev) => (prev - 1 + totalCars) % totalCars);
@@ -44,14 +48,12 @@ export const CarPreview = () => {
             className="flex flex-col min-w-0 bg-admin-card border border-admin-border rounded-2xl shadow-admin-card overflow-hidden"
         >
             <div className="flex items-center justify-between gap-3 px-5 py-5 border-b border-admin-border">
-
                 <h2 className="text-lg font-semibold tracking-tight text-admin-text">
                     Car Collection
                 </h2>
 
                 <span className="text-xs font-medium text-admin-muted bg-admin-sidebar px-3 py-1.5 rounded-full
                     shrink-0 tabular-nums">
-
                     {String(currentIndex + 1).padStart(2, "0")}
                     {" / "}
                     {String(totalCars).padStart(2, "0")}
@@ -60,7 +62,6 @@ export const CarPreview = () => {
             </div>
 
             <div className="relative flex-1 min-h-80 sm:min-h-100 xl:min-h-60 m-4 rounded-xl overflow-hidden bg-zinc-900">
-
                 <AnimatePresence initial={false}>
                     <motion.img
                         key={currentCar.id}
@@ -120,8 +121,7 @@ export const CarPreview = () => {
 
             {totalCars > 1 && (
                 <div className="flex items-center justify-center gap-1 pb-3">
-
-                    {ourCarsData.map((car, index) => (
+                    {cars.map((car, index) => (
                         <button
                             key={car.id}
                             type="button"
@@ -143,7 +143,6 @@ export const CarPreview = () => {
             )}
 
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-t border-admin-border">
-
                 <Link
                     to="/admin/cars"
                     className="group flex items-center gap-2 text-sm font-medium text-admin-primary
@@ -161,7 +160,6 @@ export const CarPreview = () => {
 
                 {totalCars > 1 && (
                     <div className="flex items-center gap-2">
-
                         <button
                             type="button"
                             onClick={handlePrevious}
@@ -183,7 +181,6 @@ export const CarPreview = () => {
                         >
                             <ChevronRight size={18} strokeWidth={1.7} />
                         </button>
-
                     </div>
                 )}
             </div>

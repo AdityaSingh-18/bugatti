@@ -1,4 +1,4 @@
-import RevealSection from "../../../lib/RevealSection";
+import RevealSection from "../../animations/RevealSection.tsx";
 
 import { laMaisonData } from "../../../data/laMaisonData.tsx";
 

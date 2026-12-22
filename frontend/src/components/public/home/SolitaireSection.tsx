@@ -1,4 +1,4 @@
-import RevealSection from "../../../lib/RevealSection";
+import RevealSection from "../../animations/RevealSection";
 
 import Solitaire from "../../../assets/svgs/Solitaire.svg";
 import solitaireVideo from "../../../assets/videos/solitaireVideo.mp4";

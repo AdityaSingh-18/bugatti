@@ -1,4 +1,4 @@
-import RevealSection from "../../../lib/RevealSection";
+import RevealSection from "../../animations/RevealSection";
 
 import chironMacaron from "../../../assets/images/chironMacaron.avif";
 

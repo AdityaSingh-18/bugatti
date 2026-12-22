@@ -7,16 +7,17 @@ import {
 
 import { adminNavigation } from "./adminNavigation";
 
-import { ourCarsData } from "./ourCarsData";
 import { laMaisonData } from "./laMaisonData";
 import { postData } from "./postData";
 import { quotesData } from "./quotesData";
 
-export const dashboardStats = [
+export const getDashboardStats = (
+    carCount: number | string
+) => [
     {
         id: 1,
         title: "Hyper Sports Cars",
-        value: ourCarsData.length,
+        value: carCount,
         icon: Car,
         path: "/admin/cars",
         iconBg: "bg-admin-primary-light",

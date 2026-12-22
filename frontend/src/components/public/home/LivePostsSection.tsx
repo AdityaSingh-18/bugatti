@@ -1,6 +1,6 @@
 import { Heart, MessageCircle } from "lucide-react";
 
-import RevealSection from "../../../lib/RevealSection.tsx";
+import RevealSection from "../../animations/RevealSection.tsx";
 
 import { postData } from "../../../data/postData.tsx";
 
