@@ -12,6 +12,8 @@ import {
     index,
 } from "drizzle-orm/pg-core";
 
+import { media } from "./media.ts";
+
 export const cars = pgTable(
     "cars",
     {
@@ -19,19 +21,29 @@ export const cars = pgTable(
             .primaryKey()
             .generatedAlwaysAsIdentity(),
 
-        name: varchar("name", { length: 150 })
-            .notNull(),
+        name: varchar("name", {
+            length: 150,
+        }).notNull(),
 
-        img: text("image_url")
-            .notNull(),
+        imageId: integer("image_id")
+            .notNull()
+            .references(() => media.id, {
+                onDelete: "restrict",
+            }),
 
         imgAlt: text("image_alt")
             .notNull(),
 
-        logo: text("logo_url")
-            .notNull(),
+        logoId: integer("logo_id")
+            .notNull()
+            .references(() => media.id, {
+                onDelete: "restrict",
+            }),
 
-        video: text("video_url"),
+        videoId: integer("video_id")
+            .references(() => media.id, {
+                onDelete: "restrict",
+            }),
 
         text: text("description")
             .notNull(),
@@ -62,6 +74,15 @@ export const cars = pgTable(
 
         index("cars_published_order_idx")
             .on(table.isPublished, table.displayOrder),
+
+        index("cars_image_id_idx")
+            .on(table.imageId),
+
+        index("cars_logo_id_idx")
+            .on(table.logoId),
+
+        index("cars_video_id_idx")
+            .on(table.videoId),
 
         check(
             "cars_display_order_positive",

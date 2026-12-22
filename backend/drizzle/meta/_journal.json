@@ -8,6 +8,13 @@
       "when": 1797925103989,
       "tag": "0000_create_cars_table",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797926351819,
+      "tag": "0001_add_media_table_and_car_relations",
+      "breakpoints": true
     }
   ]
 }
