@@ -11,6 +11,12 @@ import { ReorderCarsDialog } from "../../components/admin/cars/ReorderCarsDialog
 import { useCars } from "../../hooks/useCars";
 import type { Car } from "../../types/car";
 
+import {
+    deleteCar,
+    updateCarPublication,
+    reorderCars,
+} from "../../services/cars.service";
+
 const initialFilters: CarFilterState = {
     search: "",
     status: "all",
@@ -33,7 +39,12 @@ export const Cars = () => {
     const [editor, setEditor] = useState<Car | "new" | null>(null);
     const [carToDelete, setCarToDelete] = useState<Car | null>(null);
     const [isReordering, setIsReordering] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [isSavingOrder, setIsSavingOrder] = useState(false);
+    const [publishingId, setPublishingId] = useState<number | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
 
+    const operationRef = useRef(false);
     const localFiles = useRef(new Set<string>());
 
     useEffect(() => {
@@ -78,41 +89,141 @@ export const Cars = () => {
         setEditor(null);
     };
 
-    // Publish and Unpublish Car
-    const handleTogglePublish = (id: number) => {
-        setCars((prev) =>
-            prev.map((car) =>
-                car.id === id
-                    ? {
+    // Publish and unpublish car
+    const handleTogglePublish = async (id: number) => {
+        if (operationRef.current) return;
+
+        const car = cars.find((item) => item.id === id);
+
+        if (!car) return;
+
+        operationRef.current = true;
+
+        setPublishingId(id);
+        setActionError(null);
+
+        try {
+            const updatedCar = await updateCarPublication(
+                id,
+                !car.isPublished
+            );
+
+            setCars((prev) =>
+                prev.map((item) =>
+                    item.id === updatedCar.id
+                        ? updatedCar
+                        : item
+                )
+            );
+        } catch (error) {
+            setActionError(
+                error instanceof Error
+                    ? error.message
+                    : "Unable to update publication status."
+            );
+        } finally {
+            operationRef.current = false;
+
+            setPublishingId(null);
+        }
+    };
+
+    // Delete car
+    const handleDeleteCar = async () => {
+        if (!carToDelete || operationRef.current) return;
+
+        operationRef.current = true;
+
+        setIsDeleting(true);
+        setActionError(null);
+
+        try {
+            const deletedCar = await deleteCar(carToDelete.id);
+
+            setCars((prev) =>
+                prev
+                    .filter((car) => car.id !== deletedCar.id)
+                    .sort(
+                        (a, b) =>
+                            a.displayOrder - b.displayOrder ||
+                            a.id - b.id
+                    )
+                    .map((car, index) => ({
                         ...car,
-                        isPublished: !car.isPublished,
-                    }
-                    : car
-            )
-        );
+                        displayOrder: index + 1,
+                    }))
+            );
+
+            setCarToDelete(null);
+        } catch (error) {
+            setActionError(
+                error instanceof Error
+                    ? error.message
+                    : "Unable to delete car."
+            );
+        } finally {
+            operationRef.current = false;
+
+            setIsDeleting(false);
+        }
     };
 
-    // Delete Car
-    const handleDeleteCar = () => {
-        if (!carToDelete)  return;
+    // Reorder cars
+    const handleSaveOrder = async (updatedCars: Car[]) => {
+        if (operationRef.current) return;
 
-        setCars((prev) =>
-            prev
-                .filter((car) => car.id !== carToDelete.id)
-                .sort((a, b) => a.displayOrder - b.displayOrder)
-                .map((car, index) => ({
-                    ...car,
-                    displayOrder: index + 1,
-                }))
-        );
+        operationRef.current = true;
 
-        setCarToDelete(null);
-    };
+        setIsSavingOrder(true);
+        setActionError(null);
 
-    // Reorder Cars
-    const handleSaveOrder = (updatedCars: Car[]) => {
-        setCars(updatedCars);
-        setIsReordering(false);
+        try {
+            const previousIds = [...cars]
+                .sort(
+                    (a, b) =>
+                        a.displayOrder - b.displayOrder ||
+                        a.id - b.id
+                )
+                .map((car) => car.id);
+
+            const carIds = updatedCars.map((car) => car.id);
+
+            const savedOrder = await reorderCars(
+                carIds,
+                previousIds
+            );
+
+            const positions = new Map(
+                savedOrder.map((item) => [
+                    item.id,
+                    item.displayOrder,
+                ])
+            );
+
+            setCars((prev) =>
+                prev
+                    .map((car) => ({
+                        ...car,
+                        displayOrder:
+                            positions.get(car.id) ?? car.displayOrder,
+                    }))
+                    .sort(
+                        (a, b) => a.displayOrder - b.displayOrder
+                    )
+            );
+
+            setIsReordering(false);
+        } catch (error) {
+            setActionError(
+                error instanceof Error
+                    ? error.message
+                    : "Unable to save car order."
+            );
+        } finally {
+            operationRef.current = false;
+
+            setIsSavingOrder(false);
+        }
     };
 
     // Search and Filters
@@ -134,7 +245,12 @@ export const Cars = () => {
             car.isPublished === (filters.status === "published"))
         .sort((a, b) => a.displayOrder - b.displayOrder);
 
-    const actionsDisabled = isLoading || Boolean(error);
+    const actionsDisabled =
+        isLoading ||
+        Boolean(error) ||
+        isDeleting ||
+        isSavingOrder ||
+        publishingId !== null;
 
     return (
         <div className="@container px-4 py-4 sm:px-6 md:px-8">
@@ -151,7 +267,10 @@ export const Cars = () => {
                 <div className="flex flex-wrap items-center gap-3">
                     <button
                         type="button"
-                        onClick={() => setIsReordering(true)}
+                        onClick={() => {
+                            setActionError(null);
+                            setIsReordering(true);
+                        }}
                         disabled={actionsDisabled || cars.length < 2}
                         className="inline-flex min-h-11 cursor-pointer
                             items-center justify-center gap-2 rounded-xl
@@ -324,14 +443,55 @@ export const Cars = () => {
                             )}
                         </div>
 
-                        <CarTable
-                            cars={visibleCars}
-                            view={view}
-                            hasFilters={hasFilters}
-                            onEdit={setEditor}
-                            onDelete={setCarToDelete}
-                            onTogglePublish={handleTogglePublish}
-                        />
+                        <>
+                            {actionError && !carToDelete && !isReordering && (
+                                <div
+                                    role="alert"
+                                    className="mx-5 my-4 flex items-center justify-between gap-4
+                                        rounded-xl border border-admin-danger/15 bg-admin-danger/5
+                                        px-4 py-3 text-sm text-admin-danger"
+                                >
+                                    <span>{actionError}</span>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setActionError(null)}
+                                        className="cursor-pointer text-xs font-medium hover:underline"
+                                    >
+                                        Dismiss
+                                    </button>
+                                </div>
+                            )}
+
+                            {publishingId !== null && (
+                                <p
+                                    role="status"
+                                    className="px-5 py-3 text-xs font-medium text-admin-muted"
+                                >
+                                    Updating publication status…
+                                </p>
+                            )}
+
+                            <div
+                                inert={publishingId !== null}
+                                aria-busy={publishingId !== null}
+                            >
+                                <CarTable
+                                    cars={visibleCars}
+                                    view={view}
+                                    hasFilters={hasFilters}
+                                    onEdit={(car) => {
+                                        setActionError(null);
+                                        setEditor(car);
+                                    }}
+                                    onDelete={(car) => {
+                                        setActionError(null);
+                                        setCarToDelete(car);
+                                    }}
+                                    onTogglePublish={handleTogglePublish}
+                                />
+                            </div>
+                        </>
                     </>
                 )}
             </motion.section>
@@ -351,7 +511,14 @@ export const Cars = () => {
             {carToDelete && (
                 <DeleteCarDialog
                     car={carToDelete}
-                    onCancel={() => setCarToDelete(null)}
+                    isDeleting={isDeleting}
+                    error={actionError}
+                    onCancel={() => {
+                        if (isDeleting) return;
+
+                        setCarToDelete(null);
+                        setActionError(null);
+                    }}
                     onConfirm={handleDeleteCar}
                 />
             )}
@@ -360,7 +527,14 @@ export const Cars = () => {
             {isReordering && (
                 <ReorderCarsDialog
                     cars={cars}
-                    onCancel={() => setIsReordering(false)}
+                    isSaving={isSavingOrder}
+                    error={actionError}
+                    onCancel={() => {
+                        if (isSavingOrder) return;
+
+                        setIsReordering(false);
+                        setActionError(null);
+                    }}
                     onSave={handleSaveOrder}
                 />
             )}

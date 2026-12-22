@@ -7,6 +7,9 @@ import {
     getCars,
     createCar,
     updateCar,
+    deleteCar,
+    updateCarPublication,
+    reorderCars,
     CarServiceError,
 } from "../../services/cars.service.js";
 
@@ -66,7 +69,7 @@ const handleCarError = (
 
     return reply.code(500).send({
         success: false,
-        message: "Unable to save car. Please try again.",
+        message: "Unable to complete this operation. Please try again.",
     });
 };
 
@@ -144,6 +147,150 @@ export const updateAdminCar = async (
         return reply.code(200).send({
             success: true,
             data: car,
+        });
+    } catch (error) {
+        return handleCarError(error, request, reply);
+    }
+};
+
+// Publish or unpublish car
+export const updateAdminCarPublication = async (
+    request: FastifyRequest<{ Params: CarParams }>,
+    reply: FastifyReply
+) => {
+    const { id } = request.params;
+
+    const carId = Number(id);
+
+    if (!/^[1-9]\d*$/.test(id) || !isValidId(carId)) {
+        return reply.code(400).send({
+            success: false,
+            message: "Invalid car ID.",
+        });
+    }
+
+    const body = request.body;
+
+    if (
+        !body ||
+        typeof body !== "object" ||
+        !("isPublished" in body) ||
+        typeof body.isPublished !== "boolean"
+    ) {
+        return reply.code(400).send({
+            success: false,
+            message: "A valid publication status is required.",
+        });
+    }
+
+    try {
+        const car = await updateCarPublication(
+            carId,
+            body.isPublished
+        );
+
+        return reply.code(200).send({
+            success: true,
+            data: car,
+        });
+    } catch (error) {
+        return handleCarError(error, request, reply);
+    }
+};
+
+// Delete car
+export const deleteAdminCar = async (
+    request: FastifyRequest<{ Params: CarParams }>,
+    reply: FastifyReply
+) => {
+    const { id } = request.params;
+
+    const carId = Number(id);
+
+    if (!/^[1-9]\d*$/.test(id) || !isValidId(carId)) {
+        return reply.code(400).send({
+            success: false,
+            message: "Invalid car ID.",
+        });
+    }
+
+    try {
+        const deletedCar = await deleteCar(carId);
+
+        return reply.code(200).send({
+            success: true,
+            data: deletedCar,
+        });
+    } catch (error) {
+        return handleCarError(error, request, reply);
+    }
+};
+
+// Reorder cars
+export const reorderAdminCars = async (
+    request: FastifyRequest,
+    reply: FastifyReply
+) => {
+    const body = request.body;
+
+    if (
+        !body ||
+        typeof body !== "object" ||
+        !("carIds" in body) ||
+        !("previousIds" in body)
+    ) {
+        return reply.code(400).send({
+            success: false,
+            message: "Car order is required.",
+        });
+    }
+
+    const { carIds, previousIds } = body;
+
+    if (
+        !Array.isArray(carIds) ||
+        !Array.isArray(previousIds) ||
+        carIds.length === 0 ||
+        carIds.length !== previousIds.length ||
+        !carIds.every(isValidId) ||
+        !previousIds.every(isValidId)
+    ) {
+        return reply.code(400).send({
+            success: false,
+            message: "Invalid car order.",
+        });
+    }
+
+    const uniqueIds = new Set(carIds);
+
+    const originalIds = new Set(previousIds);
+
+    if (
+        uniqueIds.size !== carIds.length ||
+        originalIds.size !== previousIds.length
+    ) {
+        return reply.code(400).send({
+            success: false,
+            message: "Duplicate car IDs are not allowed.",
+        });
+    }
+
+    if (!carIds.every((id) => originalIds.has(id))) {
+        return reply.code(400).send({
+            success: false,
+            message: "The car collection does not match.",
+        });
+    }
+
+    try {
+        const order = await reorderCars(
+            carIds,
+            previousIds
+        );
+
+        return reply.code(200).send({
+            success: true,
+            data: order,
         });
     } catch (error) {
         return handleCarError(error, request, reply);

@@ -13,6 +13,7 @@ import {
     ArrowDownUp,
     Check,
     GripVertical,
+    LoaderCircle,
     X,
 } from "lucide-react";
 
@@ -20,6 +21,8 @@ import type { Car } from "../../../types/car";
 
 type Props = {
     cars: Car[];
+    isSaving: boolean;
+    error: string | null;
     onCancel: () => void;
     onSave: (cars: Car[]) => void;
 };
@@ -163,6 +166,8 @@ const ReorderCarItem = ({
 
 export const ReorderCarsDialog = ({
     cars,
+    isSaving,
+    error,
     onCancel,
     onSave,
 }: Props) => {
@@ -233,9 +238,13 @@ export const ReorderCarsDialog = ({
             ref={dialogRef}
             aria-labelledby="reorder-cars-title"
             aria-describedby="reorder-cars-description"
+            aria-busy={isSaving}
             onCancel={(event) => {
                 event.preventDefault();
-                onCancel();
+
+                if (!isSaving) {
+                    onCancel();
+                }
             }}
             className="m-auto w-[calc(100%-2rem)] max-w-[640px] max-h-[90dvh] overflow-hidden rounded-3xl
                 border-0 bg-transparent p-0 text-admin-text shadow-[0_24px_80px_-16px_rgba(35,47,50,0.25)]
@@ -286,6 +295,7 @@ export const ReorderCarsDialog = ({
 
                         <button
                             type="button"
+                            disabled={isSaving}
                             onClick={onCancel}
                             aria-label="Close reorder dialog"
                             className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl
@@ -308,22 +318,28 @@ export const ReorderCarsDialog = ({
                     layoutScroll
                     className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-admin-bg/70 px-4 py-5 sm:px-6"
                 >
-                    <Reorder.Group
-                        axis="y"
-                        values={orderedCars}
-                        onReorder={setOrderedCars}
-                        className="flex flex-col gap-3"
-                    >
-                        {orderedCars.map((car, index) => (
-                            <ReorderCarItem
-                                key={car.id}
-                                car={car}
-                                index={index}
-                                total={orderedCars.length}
-                                onMove={handleMove}
-                            />
-                        ))}
-                    </Reorder.Group>
+                    <div inert={isSaving}>
+                        <Reorder.Group
+                            axis="y"
+                            values={orderedCars}
+                            onReorder={(items) => {
+                                if (!isSaving) {
+                                    setOrderedCars(items);
+                                }
+                            }}
+                            className="flex flex-col gap-3"
+                        >
+                            {orderedCars.map((car, index) => (
+                                <ReorderCarItem
+                                    key={car.id}
+                                    car={car}
+                                    index={index}
+                                    total={orderedCars.length}
+                                    onMove={handleMove}
+                                />
+                            ))}
+                        </Reorder.Group>
+                    </div>
                 </motion.div>
 
                 <p
@@ -334,12 +350,23 @@ export const ReorderCarsDialog = ({
                     {announcement}
                 </p>
 
+                {error && (
+                    <div
+                        role="alert"
+                        className="mx-5 mb-4 shrink-0 rounded-xl border border-admin-danger/15 bg-admin-danger/5
+                            px-4 py-3 text-sm text-admin-danger sm:mx-7"
+                    >
+                        {error}
+                    </div>
+                )}
+
                 <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-admin-border
                     bg-admin-card px-5 py-5 sm:px-7">
                     <div>
                         {hasChanges && (
                             <button
                                 type="button"
+                                disabled={isSaving}
                                 onClick={handleReset}
                                 className="cursor-pointer rounded-lg text-[13px] font-medium text-admin-muted 
                                     transition-colors duration-200 hover:text-admin-primary focus-visible:outline-2
@@ -354,6 +381,7 @@ export const ReorderCarsDialog = ({
                         <button
                             ref={cancelRef}
                             type="button"
+                            disabled={isSaving}
                             onClick={onCancel}
                             className="flex h-11 cursor-pointer items-center justify-center rounded-xl
                                 border border-admin-border bg-admin-card px-4 text-sm font-medium text-admin-text
@@ -365,21 +393,32 @@ export const ReorderCarsDialog = ({
 
                         <button
                             type="button"
-                            disabled={!hasChanges}
+                            disabled={!hasChanges || isSaving}
                             onClick={handleSave}
-                            className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-admin-primary px-4
-                                text-sm font-medium text-white transition-all duration-200
-                                enabled:hover:bg-admin-primary-hover disabled:cursor-not-allowed
-                                disabled:opacity-40 focus-visible:outline-2
-                                focus-visible:outline-offset-2 focus-visible:outline-admin-primary
+                            className="flex h-11 cursor-pointer items-center justify-center
+                                gap-2 rounded-xl bg-admin-primary px-4 text-sm font-medium
+                                text-white transition-all duration-200
+                                enabled:hover:bg-admin-primary-hover
+                                disabled:cursor-not-allowed disabled:opacity-50
+                                focus-visible:outline-2 focus-visible:outline-offset-2
+                                focus-visible:outline-admin-primary
                                 motion-safe:enabled:active:scale-[0.98] sm:px-5"
                         >
-                            <Check
-                                size={17}
-                                strokeWidth={2}
-                                aria-hidden="true"
-                            />
-                            Save order
+                            {isSaving ? (
+                                <LoaderCircle
+                                    size={17}
+                                    strokeWidth={1.8}
+                                    className="motion-safe:animate-spin"
+                                />
+                            ) : (
+                                <Check
+                                    size={17}
+                                    strokeWidth={2}
+                                    aria-hidden="true"
+                                />
+                            )}
+
+                            {isSaving ? "Saving…" : "Save order"}
                         </button>
                     </div>
                 </div>

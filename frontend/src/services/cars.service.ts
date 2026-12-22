@@ -137,3 +137,65 @@ export const saveCarWithMedia = async (
         }),
     });
 };
+
+// Publish or unpublish car
+export const updateCarPublication = async (
+    id: number,
+    isPublished: boolean
+): Promise<Car> => {
+    const response = await api<Car>(
+        `/admin/cars/${id}/publish`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                isPublished,
+            }),
+        }
+    );
+
+    return response.data;
+};
+
+// Delete car
+export const deleteCar = async (
+    id: number
+): Promise<{ id: number }> => {
+    const response = await api<{ id: number }>(
+        `/admin/cars/${id}`,
+        {
+            method: "DELETE",
+        }
+    );
+
+    return response.data;
+};
+
+// Reorder cars
+type CarOrder = {
+    id: number;
+    displayOrder: number;
+};
+
+export const reorderCars = async (
+    carIds: number[],
+    previousIds: number[]
+): Promise<CarOrder[]> => {
+    const response = await api<CarOrder[]>(
+        "/admin/cars/reorder",
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                carIds,
+                previousIds,
+            }),
+        }
+    );
+
+    return response.data;
+};

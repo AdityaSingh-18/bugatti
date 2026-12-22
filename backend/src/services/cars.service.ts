@@ -5,7 +5,10 @@ import {
     sql,
 } from "drizzle-orm";
 
-import { db } from "../db/index.js";
+import {
+    db,
+    sql as neonSql,
+} from "../db/index.js";
 
 import {
     cars,
@@ -208,4 +211,136 @@ export const updateCar = async (
     }
 
     return formatCar(updatedCar, "admin");
+};
+
+// Publish or unpublish car
+export const updateCarPublication = async (
+    id: number,
+    isPublished: boolean
+) => {
+    const [updatedCar] = await db
+        .update(cars)
+        .set({
+            isPublished,
+            updatedAt: new Date(),
+        })
+        .where(eq(cars.id, id))
+        .returning();
+
+    if (!updatedCar) {
+        throw new CarServiceError(
+            "Car not found.",
+            404
+        );
+    }
+
+    return formatCar(updatedCar, "admin");
+};
+
+// Delete car
+export const deleteCar = async (id: number) => {
+    const [, deleted] = await neonSql.transaction([
+        neonSql`
+            LOCK TABLE cars IN SHARE ROW EXCLUSIVE MODE
+        `,
+
+        neonSql`
+            WITH deleted_car AS (
+                DELETE FROM cars
+                WHERE id = ${id}
+                RETURNING id
+            ),
+            remaining_cars AS (
+                SELECT
+                    id,
+                    ROW_NUMBER() OVER (
+                        ORDER BY display_order, id
+                    )::integer AS new_order
+                FROM cars
+                WHERE id <> ${id}
+            ),
+            reordered AS (
+                UPDATE cars AS c
+                SET
+                    display_order = r.new_order,
+                    updated_at = NOW()
+                FROM remaining_cars AS r
+                WHERE c.id = r.id
+                    AND c.display_order <> r.new_order
+                    AND EXISTS (
+                        SELECT 1 FROM deleted_car
+                    )
+                RETURNING c.id
+            )
+            SELECT id FROM deleted_car
+        `,
+    ]);
+
+    if (deleted.length === 0) {
+        throw new CarServiceError(
+            "Car not found.",
+            404
+        );
+    }
+
+    return {
+        id,
+    };
+};
+
+// Reorder cars
+export const reorderCars = async (
+    carIds: number[],
+    previousIds: number[]
+) => {
+    const orderedIds = JSON.stringify(carIds);
+    const originalIds = JSON.stringify(previousIds);
+
+    const [, updated] = await neonSql.transaction([
+        neonSql`
+            LOCK TABLE cars IN SHARE ROW EXCLUSIVE MODE
+        `,
+
+        neonSql`
+            WITH requested_order AS (
+                SELECT
+                    value::integer AS id,
+                    position::integer AS new_order
+                FROM jsonb_array_elements_text(
+                    ${orderedIds}::jsonb
+                ) WITH ORDINALITY AS items(value, position)
+            ),
+            current_collection AS (
+                SELECT COALESCE(
+                    jsonb_agg(id ORDER BY display_order, id),
+                    '[]'::jsonb
+                ) AS ids
+                FROM cars
+            )
+            UPDATE cars AS c
+            SET
+                display_order = r.new_order,
+                updated_at = NOW()
+            FROM requested_order AS r
+            WHERE c.id = r.id
+                AND (
+                    SELECT ids FROM current_collection
+                ) = ${originalIds}::jsonb
+            RETURNING
+                c.id,
+                c.display_order AS "displayOrder"
+        `,
+    ]);
+
+    if (updated.length !== carIds.length) {
+        throw new CarServiceError(
+            "The collection has changed. Refresh the page and try again.",
+            409
+        );
+    }
+
+    return carIds.map((id, index) => ({
+        id,
+        displayOrder: index + 1,
+    }));
 };
