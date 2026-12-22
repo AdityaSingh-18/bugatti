@@ -1,39 +1,44 @@
-import { asc, eq } from "drizzle-orm";
+import {
+    asc,
+    eq,
+    inArray,
+    sql,
+} from "drizzle-orm";
 
 import { db } from "../db/index.js";
-import { cars } from "../db/schema/index.js";
+
+import {
+    cars,
+    media,
+    type Car,
+} from "../db/schema/index.js";
+
+import type {
+    CarInput,
+} from "../validators/car.validator.js";
 
 type CarScope = "public" | "admin";
 
-export const getCars = async (scope: CarScope) => {
-    const records = await db
-        .select({
-            id: cars.id,
-            name: cars.name,
-            imageId: cars.imageId,
-            imgAlt: cars.imgAlt,
-            logoId: cars.logoId,
-            videoId: cars.videoId,
-            text: cars.text,
-            isPublished: cars.isPublished,
-            displayOrder: cars.displayOrder,
-        })
-        .from(cars)
-        .where(
-            scope === "public"
-                ? eq(cars.isPublished, true)
-                : undefined
-        )
-        .orderBy(
-            asc(cars.displayOrder),
-            asc(cars.id)
-        );
+export class CarServiceError extends Error {
+    statusCode: number;
 
+    constructor(message: string, statusCode: number) {
+        super(message);
+        this.name = "CarServiceError";
+        this.statusCode = statusCode;
+    }
+}
+
+// Format car response
+const formatCar = (
+    car: Car,
+    scope: CarScope
+) => {
     const mediaPath = scope === "admin"
         ? "/api/admin/media"
         : "/api/media";
 
-    return records.map((car) => ({
+    return {
         id: car.id,
         name: car.name,
         img: `${mediaPath}/${car.imageId}`,
@@ -45,5 +50,162 @@ export const getCars = async (scope: CarScope) => {
         text: car.text,
         isPublished: car.isPublished,
         displayOrder: car.displayOrder,
-    }));
+    };
+};
+
+// Validate media references
+const validateCarMedia = async (input: CarInput) => {
+    const ids = [
+        input.imageId,
+        input.logoId,
+        input.videoId,
+    ].filter(
+        (id): id is number => typeof id === "number"
+    );
+
+    if (ids.length === 0) return;
+
+    const records = await db
+        .select({
+            id: media.id,
+            mimeType: media.mimeType,
+        })
+        .from(media)
+        .where(inArray(media.id, ids));
+
+    const mediaTypes = new Map(
+        records.map((file) => [file.id, file.mimeType])
+    );
+
+    if (
+        input.imageId !== undefined &&
+        !mediaTypes.get(input.imageId)?.startsWith("image/")
+    ) {
+        throw new CarServiceError(
+            "The selected car image is invalid.",
+            400
+        );
+    }
+
+    if (
+        input.logoId !== undefined &&
+        !mediaTypes.get(input.logoId)?.startsWith("image/")
+    ) {
+        throw new CarServiceError(
+            "The selected model logo is invalid.",
+            400
+        );
+    }
+
+    if (
+        input.videoId !== undefined &&
+        input.videoId !== null &&
+        !mediaTypes.get(input.videoId)?.startsWith("video/")
+    ) {
+        throw new CarServiceError(
+            "The selected video is invalid.",
+            400
+        );
+    }
+};
+
+// Get cars
+export const getCars = async (scope: CarScope) => {
+    const records = await db
+        .select()
+        .from(cars)
+        .where(
+            scope === "public"
+                ? eq(cars.isPublished, true)
+                : undefined
+        )
+        .orderBy(
+            asc(cars.displayOrder),
+            asc(cars.id)
+        );
+
+    return records.map((car) => formatCar(car, scope));
+};
+
+// Create car
+export const createCar = async (input: CarInput) => {
+    if (
+        input.imageId === undefined ||
+        input.logoId === undefined
+    ) {
+        throw new CarServiceError(
+            "Car image and logo are required.",
+            400
+        );
+    }
+
+    await validateCarMedia(input);
+
+    const [createdCar] = await db
+        .insert(cars)
+        .values({
+            name: input.name,
+            text: input.text,
+            imgAlt: input.imgAlt,
+            imageId: input.imageId,
+            logoId: input.logoId,
+            videoId: input.videoId ?? null,
+            isPublished: false,
+
+            displayOrder: sql<number>`(
+                SELECT COALESCE(MAX(display_order), 0) + 1
+                FROM cars
+            )`,
+        })
+        .returning();
+
+    if (!createdCar) {
+        throw new CarServiceError(
+            "Unable to create car.",
+            500
+        );
+    }
+
+    return formatCar(createdCar, "admin");
+};
+
+// Update car
+export const updateCar = async (
+    id: number,
+    input: CarInput
+) => {
+    await validateCarMedia(input);
+
+    const [updatedCar] = await db
+        .update(cars)
+        .set({
+            name: input.name,
+            text: input.text,
+            imgAlt: input.imgAlt,
+
+            ...(input.imageId !== undefined && {
+                imageId: input.imageId,
+            }),
+
+            ...(input.logoId !== undefined && {
+                logoId: input.logoId,
+            }),
+
+            ...(input.videoId !== undefined && {
+                videoId: input.videoId,
+            }),
+
+            updatedAt: new Date(),
+        })
+        .where(eq(cars.id, id))
+        .returning();
+
+    if (!updatedCar) {
+        throw new CarServiceError(
+            "Car not found.",
+            404
+        );
+    }
+
+    return formatCar(updatedCar, "admin");
 };
