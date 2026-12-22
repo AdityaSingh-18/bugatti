@@ -1,0 +1,95 @@
+import Fastify from "fastify";
+
+import {
+    publicCarsRoutes,
+} from "./routes/public/cars.routes.ts";
+
+import {
+    adminCarsRoutes,
+} from "./routes/admin/cars.routes.ts";
+
+import {
+    publicMediaRoutes,
+    adminMediaRoutes,
+} from "./routes/media.routes.ts";
+
+export const buildApp = () => {
+    const app = Fastify({
+        logger: {
+            level: "info",
+            redact: [
+                "req.headers.authorization",
+                "req.headers.cookie",
+            ],
+        },
+    });
+
+    // Health Check
+
+    app.get("/api/health", async (_request, reply) => {
+        return reply.code(200).send({
+            success: true,
+            message: "Bugatti CMS backend is running",
+        });
+    });
+
+    // Public Routes
+
+    app.register(publicCarsRoutes, {
+        prefix: "/api/public/cars",
+    });
+
+    app.register(publicMediaRoutes, {
+        prefix: "/api/media",
+    });
+
+    // Local Development Admin Routes
+
+    if (
+        process.env.NODE_ENV === "development" &&
+        !process.env.VERCEL
+    ) {
+        app.register(adminCarsRoutes, {
+            prefix: "/api/admin/cars",
+        });
+
+        app.register(adminMediaRoutes, {
+            prefix: "/api/admin/media",
+        });
+    }
+
+    // Not Found Handler
+
+    app.setNotFoundHandler((_request, reply) => {
+        return reply.code(404).send({
+            success: false,
+            message: "API endpoint not found",
+        });
+    });
+
+    // Global Error Handler
+
+    app.setErrorHandler((error, request, reply) => {
+        request.log.error({
+            err: error,
+        }, "Request failed");
+
+        const statusCode =
+            error instanceof Error &&
+            "statusCode" in error &&
+            typeof error.statusCode === "number" &&
+            error.statusCode >= 400 &&
+            error.statusCode < 500
+                ? error.statusCode
+                : 500;
+
+        return reply.code(statusCode).send({
+            success: false,
+            message: statusCode === 500
+                ? "Internal server error"
+                : "Invalid request",
+        });
+    });
+
+    return app;
+};
