@@ -12,6 +12,7 @@ import {
     cars,
     media,
     banner,
+    brandStories,
 } from "../db/schema/index.js";
 
 type MediaScope = "public" | "admin";
@@ -21,23 +22,6 @@ export const getMediaById = async (
     id: number,
     scope: MediaScope
 ) => {
-    // Check published car references
-    const publishedCarReference = db
-        .select({
-            id: cars.id,
-        })
-        .from(cars)
-        .where(
-            and(
-                eq(cars.isPublished, true),
-                or(
-                    eq(cars.imageId, media.id),
-                    eq(cars.logoId, media.id),
-                    eq(cars.videoId, media.id)
-                )
-            )
-        );
-
     // Check published banner references
     const publishedBannerReference = db
         .select({
@@ -51,6 +35,36 @@ export const getMediaById = async (
                 or(
                     eq(banner.videoId, media.id),
                     eq(banner.logoId, media.id)
+                )
+            )
+        );
+
+    // Check published Brand Story references
+    const publishedBrandStoryReference = db
+        .select({
+            id: brandStories.id,
+        })
+        .from(brandStories)
+        .where(
+            and(
+                eq(brandStories.isPublished, true),
+                eq(brandStories.imageId, media.id)
+            )
+        );
+
+    // Check published car references
+    const publishedCarReference = db
+        .select({
+            id: cars.id,
+        })
+        .from(cars)
+        .where(
+            and(
+                eq(cars.isPublished, true),
+                or(
+                    eq(cars.imageId, media.id),
+                    eq(cars.logoId, media.id),
+                    eq(cars.videoId, media.id)
                 )
             )
         );
@@ -71,8 +85,9 @@ export const getMediaById = async (
                 eq(media.id, id),
                 scope === "public"
                     ? or(
-                        exists(publishedCarReference),
-                        exists(publishedBannerReference)
+                        exists(publishedBannerReference),
+                        exists(publishedBrandStoryReference),
+                        exists(publishedCarReference)
                     )
                     : undefined
             )

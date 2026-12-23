@@ -1,25 +1,15 @@
 import Fastify from "fastify";
 
-import {
-    publicBannersRoutes,
-} from "./routes/public/banners.routes.js";
+import { publicBannersRoutes } from "./routes/public/banners.routes.js";
+import { adminBannersRoutes } from "./routes/admin/banners.routes.js";
 
-import {
-    adminBannersRoutes,
-} from "./routes/admin/banners.routes.js";
+import { publicBrandStoriesRoutes } from "./routes/public/brandStories.routes.js";
+import { adminBrandStoriesRoutes } from "./routes/admin/brandStories.routes.js";
 
-import {
-    publicCarsRoutes,
-} from "./routes/public/cars.routes.ts";
+import { publicCarsRoutes } from "./routes/public/cars.routes.ts";
+import { adminCarsRoutes } from "./routes/admin/cars.routes.ts";
 
-import {
-    adminCarsRoutes,
-} from "./routes/admin/cars.routes.ts";
-
-import {
-    publicMediaRoutes,
-    adminMediaRoutes,
-} from "./routes/media.routes.ts";
+import { publicMediaRoutes, adminMediaRoutes } from "./routes/media.routes.ts";
 
 export const buildApp = () => {
     const app = Fastify({
@@ -45,6 +35,10 @@ export const buildApp = () => {
         prefix: "/api/public",
     });
 
+    app.register(publicBrandStoriesRoutes, {
+        prefix: "/api/public/brand-stories",
+    });
+
     app.register(publicCarsRoutes, {
         prefix: "/api/public/cars",
     });
@@ -61,7 +55,11 @@ export const buildApp = () => {
         app.register(adminBannersRoutes, {
             prefix: "/api/admin",
         });
-        
+
+        app.register(adminBrandStoriesRoutes, {
+            prefix: "/api/admin/brand-stories",
+        });
+
         app.register(adminCarsRoutes, {
             prefix: "/api/admin/cars",
         });
