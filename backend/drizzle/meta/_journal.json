@@ -22,6 +22,13 @@
       "when": 1798006820643,
       "tag": "0002_create_banner_table",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798015330982,
+      "tag": "0003_improve_banner_display_order",
+      "breakpoints": true
     }
   ]
 }

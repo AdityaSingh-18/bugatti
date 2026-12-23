@@ -9,7 +9,7 @@ import {
     boolean,
     timestamp,
     check,
-    uniqueIndex,
+    unique,
     index,
 } from "drizzle-orm/pg-core";
 
@@ -82,12 +82,10 @@ export const banner = pgTable(
     },
     (table) => [
         // Only one banner per display position
-
-        uniqueIndex("banner_display_order_unique_idx")
+        unique("banner_display_order_unique")
             .on(table.displayOrder),
 
         // Media indexes
-
         index("banner_video_id_idx")
             .on(table.videoId),
 
@@ -95,9 +93,7 @@ export const banner = pgTable(
             .on(table.logoId),
 
         // Hero must occupy position zero
-
         // Features must occupy positions one to three
-
         check(
             "banner_type_display_order_valid",
             sql`
@@ -114,7 +110,6 @@ export const banner = pgTable(
         ),
 
         // Hero must always be published
-
         check(
             "banner_hero_always_published",
             sql`
@@ -124,35 +119,30 @@ export const banner = pgTable(
         ),
 
         // Banner title validation
-
         check(
             "banner_title_not_empty",
             sql`length(trim(${table.title})) > 0`
         ),
 
         // Logo alt validation
-
         check(
             "banner_logo_alt_not_empty",
             sql`length(trim(${table.logoAlt})) > 0`
         ),
 
         // Subtitle validation
-
         check(
             "banner_subtitle_not_empty",
             sql`length(trim(${table.subtitle})) > 0`
         ),
 
         // Button text validation
-
         check(
             "banner_button_text_not_empty",
             sql`length(trim(${table.buttonText})) > 0`
         ),
 
         // Optional button URL validation
-
         check(
             "banner_button_url_not_empty",
             sql`
@@ -162,7 +152,6 @@ export const banner = pgTable(
         ),
 
         // Video and logo must reference different media
-
         check(
             "banner_distinct_media",
             sql`${table.videoId} <> ${table.logoId}`
