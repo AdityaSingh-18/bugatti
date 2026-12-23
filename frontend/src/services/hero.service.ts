@@ -2,8 +2,31 @@ import { api } from "../lib/api";
 
 import type {
     AdminHero,
+    Banner,
     BannerPayload,
 } from "../types/banner";
+
+// Get public Hero Section
+export const getPublicHero = async (
+    signal?: AbortSignal
+): Promise<Banner | null> => {
+    const response = await api<Banner | null>(
+        "/public/hero",
+        {
+            method: "GET",
+            signal,
+        }
+    );
+
+    if (
+        response.data !== null &&
+        response.data?.type !== "hero"
+    ) {
+        throw new Error("Invalid Hero Section response.");
+    }
+
+    return response.data;
+};
 
 // Get admin Hero Section
 export const getAdminHero = async (

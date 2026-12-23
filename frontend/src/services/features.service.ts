@@ -2,8 +2,33 @@ import { api } from "../lib/api";
 
 import type {
     AdminFeature,
+    Banner,
     BannerPayload,
 } from "../types/banner";
+
+// Get public Feature Sections
+export const getPublicFeatures = async (
+    signal?: AbortSignal
+): Promise<Banner[]> => {
+    const response = await api<Banner[]>(
+        "/public/features",
+        {
+            method: "GET",
+            signal,
+        }
+    );
+
+    if (
+        !Array.isArray(response.data) ||
+        response.data.some(
+            (feature) => feature?.type !== "feature"
+        )
+    ) {
+        throw new Error("Invalid Feature Sections response.");
+    }
+
+    return response.data;
+};
 
 // Get admin Feature Sections
 export const getAdminFeatures = async (
