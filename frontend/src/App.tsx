@@ -6,6 +6,7 @@ import { AdminLayout } from "./layouts/AdminLayout";
 import { Home } from "./pages/Home";
 import { Dashboard } from "./pages/admin/Dashboard";
 import { Banners } from "./pages/admin/Banners";
+import { BrandStories } from "./pages/admin/BrandStories";
 import { Cars } from "./pages/admin/Cars";
 
 import { adminNavigation } from "./data/adminNavigation";
@@ -13,6 +14,7 @@ import { adminNavigation } from "./data/adminNavigation";
 const implementedRoutes = [
     "/admin",
     "/admin/banners",
+    "/admin/brand-stories",
     "/admin/cars",
 ];
 
@@ -26,9 +28,8 @@ export const App = () => {
 
                 <Route path="/admin" element={<AdminLayout />}>
                     <Route index element={<Dashboard />} />
-
                     <Route path="banners" element={<Banners />} />
-
+                    <Route path="brand-stories" element={<BrandStories />} />
                     <Route path="cars" element={<Cars />} />
 
                     {adminNavigation
@@ -40,8 +41,7 @@ export const App = () => {
                                 path={item.path}
                                 element={
                                     <div className="p-6 md:p-10">
-                                        <h1 className="text-3xl font-semibold
-                                            tracking-tight">
+                                        <h1 className="text-3xl font-semibold tracking-tight">
                                             {item.name}
                                         </h1>
 

@@ -1,0 +1,283 @@
+import {
+    AlertCircle,
+    BookOpen,
+    RefreshCw,
+    SearchX,
+} from "lucide-react";
+
+import { BrandStoryCard } from "../../components/admin/brandStories/BrandStoryCard";
+import { BrandStoryFilters } from "../../components/admin/brandStories/BrandStoryFilters";
+
+import { useAdminBrandStories } from "../../hooks/useAdminBrandStories";
+import { MAX_PUBLISHED_STORIES } from "../../types/brandStory";
+
+// Loading skeleton
+const BrandStorySkeleton = () => {
+    return (
+        <div className="grid grid-cols-1 gap-5 p-4 @xl:p-6 @[38rem]:grid-cols-2 @[62rem]:grid-cols-3">
+            {Array.from({ length: 3 }, (_, index) => (
+                <div
+                    key={index}
+                    className="overflow-hidden rounded-2xl border border-admin-border bg-admin-card motion-safe:animate-pulse"
+                >
+                    <div className="aspect-video bg-admin-sidebar" />
+
+                    <div className="p-5">
+                        <div className="h-5 w-3/4 rounded-lg bg-admin-sidebar" />
+                        <div className="mt-3 h-3 w-1/2 rounded-lg bg-admin-sidebar" />
+
+                        <div className="mt-5 flex items-center justify-between border-t border-admin-border pt-4">
+                            <div className="h-4 w-24 rounded-lg bg-admin-sidebar" />
+                            <div className="h-7 w-20 rounded-lg bg-admin-sidebar" />
+                        </div>
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+};
+
+// Publication capacity
+const PublicationCapacity = ({
+    published,
+}: {
+    published: number;
+}) => {
+    return (
+        <div className="flex items-center gap-3 rounded-xl border border-admin-border bg-admin-card px-4 py-2.5
+            shadow-admin-card">
+            <div
+                aria-hidden="true"
+                className="flex items-center gap-1"
+            >
+                {Array.from(
+                    { length: MAX_PUBLISHED_STORIES },
+                    (_, index) => (
+                        <span
+                            key={index}
+                            className={`h-4 w-1.5 rounded-full transition-colors duration-300
+                                ${index < published
+                                    ? "bg-admin-success"
+                                    : "bg-admin-border"
+                                }`}
+                        />
+                    )
+                )}
+            </div>
+
+            <div className="flex items-center gap-1.5 text-[13px]">
+                <span className="font-semibold tabular-nums text-admin-text">
+                    {published} / {MAX_PUBLISHED_STORIES}
+                </span>
+
+                <span className="text-admin-muted">
+                    Published
+                </span>
+            </div>
+        </div>
+    );
+};
+
+export const BrandStories = () => {
+    const {
+        stories,
+        filteredStories,
+        filters,
+        setFilters,
+        resetFilters,
+        counts,
+        isLoading,
+        error,
+        refetch,
+    } = useAdminBrandStories();
+
+    const initialLoading = isLoading && stories.length === 0;
+
+    return (
+        <div className="@container px-4 py-4 sm:px-6 md:px-8">
+            {/* Page header */}
+            <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-semibold tracking-tight text-admin-text sm:text-3xl">
+                        Brand Stories
+                    </h1>
+
+                    <p className="mt-2 text-sm text-admin-muted">
+                        Manage the stories featured in La Maison Bugatti.
+                    </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                    {!initialLoading && !error && (
+                        <PublicationCapacity published={counts.published} />
+                    )}
+
+                    <button
+                        type="button"
+                        onClick={refetch}
+                        disabled={isLoading}
+                        title="Refresh stories"
+                        aria-label="Refresh stories"
+                        className="flex size-11 cursor-pointer items-center
+                            justify-center rounded-xl border border-admin-border
+                            bg-admin-card text-admin-muted shadow-sm
+                            transition-all duration-200
+                            enabled:hover:border-admin-primary/30
+                            enabled:hover:bg-admin-primary-light
+                            enabled:hover:text-admin-primary
+                            disabled:cursor-wait disabled:opacity-60
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-admin-primary"
+                    >
+                        <RefreshCw
+                            size={18}
+                            strokeWidth={1.7}
+                            className={isLoading
+                                ? "motion-safe:animate-spin"
+                                : ""
+                            }
+                        />
+                    </button>
+                </div>
+            </header>
+
+            {/* Story collection */}
+            <section
+                aria-label="Brand Story collection"
+                aria-busy={isLoading}
+                className="rounded-2xl border border-admin-border bg-admin-card shadow-admin-card"
+            >
+                {/* Filters */}
+                {!initialLoading && stories.length > 0 && (
+                    <BrandStoryFilters
+                        filters={filters}
+                        counts={counts}
+                        onChange={setFilters}
+                    />
+                )}
+
+                {/* Loading */}
+                {initialLoading ? (
+                    <>
+                        <span className="sr-only" role="status">
+                            Loading Brand Stories
+                        </span>
+
+                        <BrandStorySkeleton />
+                    </>
+                ) : error ? (
+                    /* Error state */
+                    <div
+                        role="alert"
+                        className="flex min-h-96 flex-col items-center justify-center px-6 py-16 text-center"
+                    >
+                        <div className="flex size-16 items-center justify-center rounded-2xl bg-admin-rose text-admin-danger">
+                            <AlertCircle size={28} strokeWidth={1.6} />
+                        </div>
+
+                        <h2 className="mt-5 text-lg font-semibold tracking-tight text-admin-text">
+                            Unable to load stories
+                        </h2>
+
+                        <p className="mt-2 max-w-sm text-sm leading-6 text-admin-muted">
+                            {error}
+                        </p>
+
+                        <button
+                            type="button"
+                            onClick={refetch}
+                            className="mt-6 inline-flex h-11 cursor-pointer
+                                items-center justify-center gap-2 rounded-xl
+                                bg-admin-primary px-5 text-sm font-medium
+                                text-white transition-colors duration-200
+                                hover:bg-admin-primary-hover"
+                        >
+                            <RefreshCw size={16} strokeWidth={1.8} />
+                            Try Again
+                        </button>
+                    </div>
+                ) : stories.length === 0 ? (
+                    /* Empty collection */
+                    <div className="flex min-h-96 flex-col items-center justify-center px-6 py-16 text-center">
+                        <div className="flex size-16 items-center justify-center rounded-2xl bg-admin-peach text-[#92633D]">
+                            <BookOpen size={28} strokeWidth={1.5} />
+                        </div>
+
+                        <h2 className="mt-5 text-xl font-semibold tracking-tight text-admin-text">
+                            No brand stories yet
+                        </h2>
+
+                        <p className="mt-2 max-w-sm text-sm leading-6 text-admin-muted">
+                            Your story collection is empty. Published stories will appear in 
+                            the La Maison Bugatti section of your homepage.
+                        </p>
+                    </div>
+                ) : filteredStories.length === 0 ? (
+                    /* No search results */
+                    <div className="flex min-h-80 flex-col items-center justify-center px-6 py-16 text-center">
+                        <div className="flex size-14 items-center justify-center rounded-2xl bg-admin-sidebar text-admin-muted">
+                            <SearchX size={25} strokeWidth={1.6} />
+                        </div>
+
+                        <h2 className="mt-5 text-lg font-semibold tracking-tight text-admin-text">
+                            No matching stories
+                        </h2>
+
+                        <p className="mt-2 text-sm text-admin-muted">
+                            Try a different search or adjust your filters.
+                        </p>
+
+                        <button
+                            type="button"
+                            onClick={resetFilters}
+                            className="mt-5 cursor-pointer rounded-xl
+                                border border-admin-border bg-admin-card
+                                px-4 py-2.5 text-sm font-medium text-admin-primary
+                                transition-colors duration-200
+                                hover:bg-admin-primary-light"
+                        >
+                            Clear filters
+                        </button>
+                    </div>
+                ) : (
+                    <>
+                        {/* Story gallery */}
+                        <div className="grid grid-cols-1 gap-5 p-4 @xl:p-6 @[38rem]:grid-cols-2 @[62rem]:grid-cols-3">
+                            {filteredStories.map((story, index) => (
+                                <BrandStoryCard
+                                    key={`${story.id}-${story.imageId}`}
+                                    story={story}
+                                    index={index}
+                                />
+                            ))}
+                        </div>
+
+                        {/* Collection footer */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-admin-border
+                            px-4 py-4 @xl:px-6">
+                            <p
+                                aria-live="polite"
+                                className="text-[13px] text-admin-muted"
+                            >
+                                Showing{" "}
+                                <span className="font-medium text-admin-text">
+                                    {filteredStories.length}
+                                </span>
+                                {" "}of{" "}
+                                <span className="font-medium text-admin-text">
+                                    {stories.length}
+                                </span>
+                                {" "}stories
+                            </p>
+
+                            <p className="text-xs text-admin-muted">
+                                Up to {MAX_PUBLISHED_STORIES} stories can be published.
+                            </p>
+                        </div>
+                    </>
+                )}
+            </section>
+        </div>
+    );
+};
