@@ -1,9 +1,24 @@
+import { useState } from "react";
+
+import { HeroBannerCard } from "../../components/admin/banners/HeroBannerCard";
+import { FeatureBannerCard } from "../../components/admin/banners/FeatureBannerCard";
+import { BannerForm } from "../../components/admin/banners/BannerForm";
+
+import { useAdminBanners} from "../../hooks/useAdminBanners";
+import type {
+    AdminHero,
+    AdminFeature,
+    BannerEditorState,
+} from "../../types/banner";
+
 import {
     AlertCircle,
     ArrowUpRight,
     Layers3,
     PanelTop,
     RefreshCw,
+    Plus,
+    Pencil,
 } from "lucide-react";
 
 import {
@@ -11,17 +26,7 @@ import {
     useReducedMotion,
 } from "framer-motion";
 
-import {
-    HeroBannerCard,
-} from "../../components/admin/banners/HeroBannerCard";
-
-import {
-    FeatureBannerCard,
-} from "../../components/admin/banners/FeatureBannerCard";
-
-import {
-    useAdminBanners,
-} from "../../hooks/useAdminBanners";
+import { notify } from "../../lib/toast";
 
 type ErrorStateProps = {
     message: string;
@@ -147,15 +152,64 @@ export const Banners = () => {
     const reduceMotion = useReducedMotion();
 
     const {
-        hero,
-        features,
-        refreshAll,
-        isRefreshing,
+      hero,
+      features,
+      refreshAll,
+      isRefreshing,
     } = useAdminBanners();
+    
+    const [editor, setEditor] = useState<BannerEditorState | null>(null);
 
     const publishedCount = features.data.filter(
         (feature) => feature.isPublished
     ).length;
+
+    // Save Hero or Feature Section
+    const handleSaveBanner = (
+        savedBanner: AdminHero | AdminFeature
+    ) => {
+        const isEditing = Boolean(editor?.banner);
+
+        if (savedBanner.type === "hero") {
+            hero.setData(savedBanner);
+
+            notify.success(
+                isEditing
+                    ? "Hero Section updated"
+                    : "Hero Section created",
+                `${savedBanner.title} has been saved successfully.`
+            );
+        } else {
+            features.setData((prev) => {
+                const exists = prev.some(
+                    (feature) => feature.id === savedBanner.id
+                );
+
+                const updated = exists
+                    ? prev.map((feature) =>
+                        feature.id === savedBanner.id
+                            ? savedBanner
+                            : feature
+                    )
+                    : [...prev, savedBanner];
+
+                return updated.sort(
+                    (a, b) => a.displayOrder - b.displayOrder
+                );
+            });
+
+            notify.success(
+                isEditing
+                    ? "Feature Section updated"
+                    : "Feature Section created",
+                savedBanner.isPublished
+                    ? `${savedBanner.title} is published.`
+                    : `${savedBanner.title} has been saved as a draft.`
+            );
+        }
+
+        setEditor(null);
+    };
 
     return (
         <div className="@container px-4 py-4 pb-10 sm:px-6 md:px-8">
@@ -263,11 +317,35 @@ export const Banners = () => {
                         </div>
                     </div>
 
-                    <span className="rounded-full border border-admin-border bg-admin-card px-3 py-1.5 text-xs 
-                        font-medium text-admin-muted"
-                    >
-                        Required
-                    </span>
+                    <div className="flex items-center gap-3">
+                        <span className="hidden rounded-full border border-admin-border bg-admin-card 
+                            px-3 py-1.5 text-xs font-medium text-admin-muted sm:inline-flex"
+                        >
+                            Required
+                        </span>
+
+                        {!hero.isLoading && !hero.error && (
+                            <button
+                                type="button"
+                                onClick={() => setEditor({
+                                    type: "hero",
+                                    banner: hero.data,
+                                })}
+                                className="inline-flex h-10 cursor-pointer items-center
+                                    justify-center gap-2 rounded-xl bg-admin-primary
+                                    px-4 text-sm font-medium text-white shadow-sm
+                                    transition-colors duration-200
+                                    hover:bg-admin-primary-hover"
+                            >
+                                {hero.data ? (
+                                    <Pencil size={16} strokeWidth={1.7} />
+                                ) : (
+                                    <Plus size={17} strokeWidth={1.8} />
+                                )}
+                                {hero.data ? "Edit hero" : "Set up hero"}
+                            </button>
+                        )}
+                    </div>
                 </div>
 
                 {hero.isLoading ? (
@@ -331,15 +409,41 @@ export const Banners = () => {
                         </div>
                     </div>
 
-                    {!features.isLoading &&
-                        !features.error &&
-                        features.data.length > 0 && (
-                            <div className="flex items-center gap-2 text-xs font-medium text-admin-muted">
-                                <span className="size-1.5 rounded-full bg-admin-success" />
+                    {!features.isLoading && !features.error && (
+                        <div className="flex flex-wrap items-center gap-4">
+                            {features.data.length > 0 && (
+                                <div className="flex items-center gap-2 text-xs font-medium text-admin-muted">
+                                    <span className="size-1.5 rounded-full bg-admin-success" />
 
-                                {publishedCount} published
-                            </div>
-                        )}
+                                    {publishedCount} published
+                                </div>
+                            )}
+
+                            <button
+                                type="button"
+                                disabled={features.data.length >= 3}
+                                title={
+                                    features.data.length >= 3
+                                        ? "Maximum of three Feature Sections reached"
+                                        : "Add Feature Section"
+                                }
+                                onClick={() => setEditor({
+                                    type: "feature",
+                                    banner: null,
+                                })}
+                                className="inline-flex h-10 cursor-pointer items-center
+                                    justify-center gap-2 rounded-xl bg-admin-primary
+                                    px-4 text-sm font-medium text-white shadow-sm
+                                    transition-colors duration-200
+                                    enabled:hover:bg-admin-primary-hover
+                                    disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                <Plus size={17} strokeWidth={1.8} />
+
+                                Add feature
+                            </button>
+                        </div>
+                    )}
                 </div>
 
                 {features.isLoading ? (
@@ -357,11 +461,26 @@ export const Banners = () => {
                             <FeatureBannerCard
                                 key={feature.id}
                                 feature={feature}
+                                onEdit={(selectedFeature) => setEditor({
+                                    type: "feature",
+                                    banner: selectedFeature,
+                                })}
                             />
                         ))}
                     </div>
                 )}
             </motion.section>
+
+            {/* Banner Editor */}
+            {editor && (
+                <BannerForm
+                    key={`${editor.type}-${editor.banner?.id ?? "new"}`}
+                    editor={editor}
+                    firstFeature={features.data.length === 0}
+                    onSave={handleSaveBanner}
+                    onCancel={() => setEditor(null)}
+                />
+            )}
         </div>
     );
 };

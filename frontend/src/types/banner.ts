@@ -28,3 +28,31 @@ export type AdminHero = AdminBanner & {
 export type AdminFeature = AdminBanner & {
     type: "feature";
 };
+
+export type BannerFields = {
+    title: string;
+    subtitle: string;
+    logoAlt: string;
+    buttonText: string;
+    buttonUrl: string;
+};
+
+export type BannerPayload = {
+    title: string;
+    subtitle: string;
+    logoAlt: string;
+    buttonText: string;
+    buttonUrl: string | null;
+    videoId?: number;
+    logoId?: number;
+};
+
+export type BannerEditorState =
+    | {
+        type: "hero";
+        banner: AdminHero | null;
+    }
+    | {
+        type: "feature";
+        banner: AdminFeature | null;
+    };

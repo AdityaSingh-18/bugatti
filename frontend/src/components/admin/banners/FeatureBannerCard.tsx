@@ -2,6 +2,7 @@ import {
     CircleCheck,
     FilePenLine,
     Link2,
+    Pencil,
 } from "lucide-react";
 
 import { BannerMediaPreview } from "./BannerMediaPreview";
@@ -10,9 +11,13 @@ import type { AdminFeature } from "../../../types/banner";
 
 type Props = {
     feature: AdminFeature;
+    onEdit: (feature: AdminFeature) => void;
 };
 
-export const FeatureBannerCard = ({ feature }: Props) => {
+export const FeatureBannerCard = ({
+    feature,
+    onEdit,
+}: Props) => {
     return (
         <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-admin-border 
             bg-admin-card shadow-admin-card transition-all duration-300 hover:border-admin-primary/25 hover:shadow-md"
@@ -74,16 +79,32 @@ export const FeatureBannerCard = ({ feature }: Props) => {
                 </p>
 
                 <div className="mt-auto pt-5">
-                    <div className="flex min-w-0 items-center gap-2 border-t border-admin-border pt-4">
-                        <Link2
-                            size={16}
-                            strokeWidth={1.7}
-                            className="shrink-0 text-admin-muted"
-                        />
+                    <div className="flex min-w-0 items-center justify-between gap-3 border-t border-admin-border pt-4">
+                        <div className="flex min-w-0 items-center gap-2">
+                            <Link2
+                                size={16}
+                                strokeWidth={1.7}
+                                className="shrink-0 text-admin-muted"
+                            />
 
-                        <span className="truncate text-[13px] font-medium text-admin-primary">
-                            {feature.buttonText}
-                        </span>
+                            <span className="truncate text-[13px] font-medium text-admin-primary">
+                                {feature.buttonText}
+                            </span>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => onEdit(feature)}
+                            aria-label={`Edit ${feature.title}`}
+                            title="Edit feature"
+                            className="flex size-9 shrink-0 cursor-pointer
+                                items-center justify-center rounded-lg
+                                border border-admin-border text-admin-muted
+                                transition-colors duration-200
+                                hover:bg-admin-primary-light hover:text-admin-primary"
+                        >
+                            <Pencil size={16} strokeWidth={1.7} />
+                        </button>
                     </div>
                 </div>
             </div>

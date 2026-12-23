@@ -1,6 +1,9 @@
 import { api } from "../lib/api";
 
-import type { AdminHero } from "../types/banner";
+import type {
+    AdminHero,
+    BannerPayload,
+} from "../types/banner";
 
 // Get admin Hero Section
 export const getAdminHero = async (
@@ -20,6 +23,21 @@ export const getAdminHero = async (
     ) {
         throw new Error("Invalid Hero Section response.");
     }
+
+    return response.data;
+};
+
+// Create or update Hero Section
+export const saveAdminHero = async (
+    payload: BannerPayload
+): Promise<AdminHero> => {
+    const response = await api<AdminHero>("/admin/hero", {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+    });
 
     return response.data;
 };
