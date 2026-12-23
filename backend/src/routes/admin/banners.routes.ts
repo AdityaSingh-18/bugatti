@@ -6,6 +6,10 @@ import {
     saveAdminHero,
     createAdminFeature,
     updateAdminFeature,
+    deleteAdminFeature,
+    duplicateAdminFeature,
+    reorderAdminFeatures,
+    updateAdminFeaturePublication,
 } from "../../controllers/admin/banners.controller.js";
 
 type BannerParams = {
@@ -23,8 +27,30 @@ export const adminBannersRoutes: FastifyPluginAsync = async (app) => {
 
     app.post("/features", createAdminFeature);
 
+    // Reorder features
+    app.patch("/features/reorder", reorderAdminFeatures);
+
+    // Update feature
     app.patch<{ Params: BannerParams }>(
         "/features/:id",
         updateAdminFeature
+    );
+
+    // Publish or unpublish feature
+    app.patch<{ Params: BannerParams }>(
+        "/features/:id/publish",
+        updateAdminFeaturePublication
+    );
+
+    // Duplicate feature
+    app.post<{ Params: BannerParams }>(
+        "/features/:id/duplicate",
+        duplicateAdminFeature
+    );
+
+    // Delete feature
+    app.delete<{ Params: BannerParams }>(
+        "/features/:id",
+        deleteAdminFeature
     );
 };
