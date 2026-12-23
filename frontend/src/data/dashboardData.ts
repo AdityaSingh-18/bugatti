@@ -1,6 +1,6 @@
 import {
     Car,
-    Building2,
+    BookOpen,
     Images,
     Quote,
 } from "lucide-react";
@@ -25,10 +25,10 @@ export const getDashboardStats = (
     },
     {
         id: 2,
-        title: "La Maison",
+        title: "Brand Stories",
         value: laMaisonData.length,
-        icon: Building2,
-        path: "/admin/la-maison",
+        icon: BookOpen,
+        path: "/admin/brand-stories",
         iconBg: "bg-admin-peach",
         iconColor: "text-[#92633D]",
     },
@@ -54,12 +54,10 @@ export const getDashboardStats = (
 
 const contentDescriptions: Record<string, string> = {
     "/admin/banners": "Manage hero and feature sections",
-    "/admin/la-maison": "Manage brand stories and heritage cards",
+    "/admin/brand-stories": "Manage brand stories, images and links",
     "/admin/cars": "Manage car models, images and videos",
     "/admin/quotes": "Manage animated typewriter quotes",
-    "/admin/sur-mesure": "Manage customization section content",
     "/admin/posts": "Manage social media posts",
-    "/admin/footer": "Manage footer links and navigation",
 };
 
 export const dashboardContent = adminNavigation

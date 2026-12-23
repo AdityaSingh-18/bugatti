@@ -1,13 +1,11 @@
 import {
     LayoutDashboard,
     PanelTop,
-    Building2,
+    BookOpen,
     Car,
     Quote,
-    Sparkles,
     Images,
     FolderOpen,
-    PanelBottom,
     Settings,
 } from "lucide-react";
 
@@ -31,9 +29,9 @@ export const adminNavigation = [
                 icon: PanelTop,
             },
             {
-                name: "La Maison",
-                path: "/admin/la-maison",
-                icon: Building2,
+                name: "Brand Stories",
+                path: "/admin/brand-stories",
+                icon: BookOpen,
             },
             {
                 name: "Hyper Sports Cars",
@@ -46,19 +44,9 @@ export const adminNavigation = [
                 icon: Quote,
             },
             {
-                name: "Sur Mesure",
-                path: "/admin/sur-mesure",
-                icon: Sparkles,
-            },
-            {
                 name: "Live Posts",
                 path: "/admin/posts",
                 icon: Images,
-            },
-            {
-                name: "Footer",
-                path: "/admin/footer",
-                icon: PanelBottom,
             },
         ],
     },
