@@ -50,3 +50,77 @@ export const saveAdminFeature = async (
 
     return response.data;
 };
+
+// Publish or unpublish Feature Section
+export const setFeaturePublished = async (
+    id: number,
+    isPublished: boolean
+) => {
+    const response = await api<AdminFeature>(
+        `/admin/features/${id}/publish`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                isPublished,
+            }),
+        }
+    );
+
+    return response.data;
+};
+
+// Duplicate Feature Section
+export const duplicateFeature = async (
+    id: number
+) => {
+    const response = await api<AdminFeature>(
+        `/admin/features/${id}/duplicate`,
+        {
+            method: "POST",
+        }
+    );
+
+    return response.data;
+};
+
+// Delete Feature Section
+export const deleteFeature = async (
+    id: number
+) => {
+    const response = await api<{
+        id: number;
+        features: AdminFeature[];
+    }>(
+        `/admin/features/${id}`,
+        {
+            method: "DELETE",
+        }
+    );
+
+    return response.data.features;
+};
+
+// Reorder Feature Sections
+export const reorderFeatures = async (
+    featureIds: number[],
+    previousIds: number[]
+) => {
+    const response = await api<AdminFeature[]>(
+        "/admin/features/reorder",
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                featureIds,
+                previousIds,
+            }),
+        }
+    );
+
+    return response.data;
+};

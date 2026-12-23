@@ -3,7 +3,9 @@ import { useState } from "react";
 import { HeroBannerCard } from "../../components/admin/banners/HeroBannerCard";
 import { FeatureBannerCard } from "../../components/admin/banners/FeatureBannerCard";
 import { BannerForm } from "../../components/admin/banners/BannerForm";
+import { FeatureActionDialog } from "../../components/admin/banners/FeatureActionDialog";
 
+import { useFeatureActions } from "../../hooks/useFeatureActions";
 import { useAdminBanners} from "../../hooks/useAdminBanners";
 import type {
     AdminHero,
@@ -19,6 +21,8 @@ import {
     RefreshCw,
     Plus,
     Pencil,
+    ArrowDownUp,
+    LoaderCircle,
 } from "lucide-react";
 
 import {
@@ -157,6 +161,11 @@ export const Banners = () => {
       refreshAll,
       isRefreshing,
     } = useAdminBanners();
+
+    const actions = useFeatureActions(
+        features.data,
+        features.setData
+    );
     
     const [editor, setEditor] = useState<BannerEditorState | null>(null);
 
@@ -229,7 +238,7 @@ export const Banners = () => {
                     <button
                         type="button"
                         onClick={refreshAll}
-                        disabled={isRefreshing}
+                        disabled={isRefreshing || actions.busy}
                         aria-label="Refresh banners"
                         title="Refresh banners"
                         className="flex size-11 cursor-pointer items-center
@@ -410,18 +419,50 @@ export const Banners = () => {
                     </div>
 
                     {!features.isLoading && !features.error && (
-                        <div className="flex flex-wrap items-center gap-4">
+                        <div className="flex flex-wrap items-center gap-3">
                             {features.data.length > 0 && (
                                 <div className="flex items-center gap-2 text-xs font-medium text-admin-muted">
-                                    <span className="size-1.5 rounded-full bg-admin-success" />
-
-                                    {publishedCount} published
+                                    {actions.busy ? (
+                                        <>
+                                            <LoaderCircle
+                                                size={15}
+                                                className="motion-safe:animate-spin"
+                                            />
+                                            <span role="status">Updating…</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span className="size-1.5 rounded-full bg-admin-success" />
+                                            {publishedCount} published
+                                        </>
+                                    )}
                                 </div>
+                            )}
+
+                            {features.data.length > 1 && (
+                                <button
+                                    type="button"
+                                    disabled={actions.busy}
+                                    onClick={() => actions.setDialog({
+                                        kind: "reorder",
+                                    })}
+                                    className="inline-flex h-10 cursor-pointer items-center
+                                        justify-center gap-2 rounded-xl border border-admin-border
+                                        bg-admin-card px-4 text-sm font-medium text-admin-text
+                                        shadow-sm transition-all duration-200
+                                        enabled:hover:border-admin-primary/25
+                                        enabled:hover:bg-admin-primary-light
+                                        enabled:hover:text-admin-primary
+                                        disabled:cursor-wait disabled:opacity-50"
+                                >
+                                    <ArrowDownUp size={16} strokeWidth={1.8} />
+                                    Reorder
+                                </button>
                             )}
 
                             <button
                                 type="button"
-                                disabled={features.data.length >= 3}
+                                disabled={features.data.length >= 3 || actions.busy}
                                 title={
                                     features.data.length >= 3
                                         ? "Maximum of three Feature Sections reached"
@@ -439,7 +480,6 @@ export const Banners = () => {
                                     disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <Plus size={17} strokeWidth={1.8} />
-
                                 Add feature
                             </button>
                         </div>
@@ -461,9 +501,18 @@ export const Banners = () => {
                             <FeatureBannerCard
                                 key={feature.id}
                                 feature={feature}
+                                totalFeatures={features.data.length}
+                                publishedCount={publishedCount}
+                                disabled={actions.busy}
                                 onEdit={(selectedFeature) => setEditor({
                                     type: "feature",
                                     banner: selectedFeature,
+                                })}
+                                onToggle={() => actions.toggle(feature)}
+                                onDuplicate={() => actions.duplicate(feature)}
+                                onDelete={() => actions.setDialog({
+                                    kind: "delete",
+                                    feature,
                                 })}
                             />
                         ))}
@@ -479,6 +528,22 @@ export const Banners = () => {
                     firstFeature={features.data.length === 0}
                     onSave={handleSaveBanner}
                     onCancel={() => setEditor(null)}
+                />
+            )}
+
+            {/* Feature Management Dialog */}
+            {actions.dialog && (
+                <FeatureActionDialog
+                    features={features.data}
+                    featureToDelete={
+                        actions.dialog.kind === "delete"
+                            ? actions.dialog.feature
+                            : null
+                    }
+                    busy={actions.busy}
+                    error={actions.error}
+                    onCancel={actions.close}
+                    onConfirm={actions.confirm}
                 />
             )}
         </div>

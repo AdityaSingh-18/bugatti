@@ -6,24 +6,37 @@ import {
 } from "lucide-react";
 
 import { BannerMediaPreview } from "./BannerMediaPreview";
+import { FeatureActionsMenu } from "./FeatureActionsMenu";
 
 import type { AdminFeature } from "../../../types/banner";
 
 type Props = {
     feature: AdminFeature;
+    totalFeatures: number;
+    publishedCount: number;
+    disabled: boolean;
     onEdit: (feature: AdminFeature) => void;
+    onToggle: () => void;
+    onDuplicate: () => void;
+    onDelete: () => void;
 };
 
 export const FeatureBannerCard = ({
     feature,
+    totalFeatures,
+    publishedCount,
+    disabled,
     onEdit,
+    onToggle,
+    onDuplicate,
+    onDelete,
 }: Props) => {
     return (
-        <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-admin-border 
-            bg-admin-card shadow-admin-card transition-all duration-300 hover:border-admin-primary/25 hover:shadow-md"
+        <article className="flex min-w-0 flex-col rounded-2xl border border-admin-border bg-admin-card 
+            shadow-admin-card transition-all duration-300 hover:border-admin-primary/25 hover:shadow-md"
         >
             {/* Media Preview */}
-            <div className="relative aspect-video overflow-hidden">
+            <div className="relative aspect-video overflow-hidden rounded-t-2xl">
                 <BannerMediaPreview
                     key={`${feature.video}-${feature.logo}`}
                     video={feature.video}
@@ -78,6 +91,7 @@ export const FeatureBannerCard = ({
                     {feature.subtitle}
                 </p>
 
+                {/* Card Actions */}
                 <div className="mt-auto pt-5">
                     <div className="flex min-w-0 items-center justify-between gap-3 border-t border-admin-border pt-4">
                         <div className="flex min-w-0 items-center gap-2">
@@ -92,19 +106,34 @@ export const FeatureBannerCard = ({
                             </span>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={() => onEdit(feature)}
-                            aria-label={`Edit ${feature.title}`}
-                            title="Edit feature"
-                            className="flex size-9 shrink-0 cursor-pointer
-                                items-center justify-center rounded-lg
-                                border border-admin-border text-admin-muted
-                                transition-colors duration-200
-                                hover:bg-admin-primary-light hover:text-admin-primary"
-                        >
-                            <Pencil size={16} strokeWidth={1.7} />
-                        </button>
+                        <div className="flex shrink-0 items-center gap-2">
+                            <button
+                                type="button"
+                                disabled={disabled}
+                                onClick={() => onEdit(feature)}
+                                aria-label={`Edit ${feature.title}`}
+                                title="Edit feature"
+                                className="flex size-9 cursor-pointer items-center
+                                    justify-center rounded-lg border
+                                    border-admin-border text-admin-muted
+                                    transition-colors duration-200
+                                    enabled:hover:bg-admin-primary-light
+                                    enabled:hover:text-admin-primary
+                                    disabled:cursor-wait disabled:opacity-50"
+                            >
+                                <Pencil size={16} strokeWidth={1.7} />
+                            </button>
+
+                            <FeatureActionsMenu
+                                feature={feature}
+                                totalFeatures={totalFeatures}
+                                publishedCount={publishedCount}
+                                disabled={disabled}
+                                onToggle={onToggle}
+                                onDuplicate={onDuplicate}
+                                onDelete={onDelete}
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
