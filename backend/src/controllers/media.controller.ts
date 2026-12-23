@@ -18,6 +18,7 @@ const allowedTypes = new Set([
     "image/jpeg",
     "image/png",
     "image/webp",
+    "image/svg+xml",
     "video/mp4",
     "video/webm",
 ]);
@@ -65,6 +66,32 @@ const serveMedia = async (
     reply.header("ETag", etag);
 
     reply.header("X-Content-Type-Options", "nosniff");
+
+    // Restrict SVG document capabilities
+    if (file.mimeType === "image/svg+xml") {
+        reply.header(
+            "Content-Security-Policy",
+            "default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; sandbox"
+        );
+
+        reply.header(
+            "Content-Disposition",
+            "inline"
+        );
+
+        if (
+            scope === "public" &&
+            request.headers["if-none-match"] === etag
+        ) {
+            return reply.code(304).send();
+        }
+
+        return reply
+            .code(200)
+            .type("image/svg+xml; charset=utf-8")
+            .header("Content-Length", size)
+            .send(file.data);
+    }
 
     reply.header("Accept-Ranges", "bytes");
 

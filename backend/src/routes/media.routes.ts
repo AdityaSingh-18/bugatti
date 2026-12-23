@@ -8,7 +8,7 @@ import {
 import {
     MAX_MEDIA_SIZE,
     uploadAdminMedia,
-} from "../controllers/admin/media.controller.ts";
+} from "../controllers/admin/mediaUpload.controller.ts";
 
 type MediaParams = {
     id: string;

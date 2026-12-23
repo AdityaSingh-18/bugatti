@@ -7,7 +7,12 @@ import { fileTypeFromBuffer } from "file-type";
 
 import {
     uploadMedia,
-} from "../../services/mediaUpload.service.js";
+} from "../../services/mediaUpload.service.ts";
+
+import {
+    validateSvg,
+    MAX_SVG_SIZE,
+} from "../../validators/svg.validator.ts";
 
 const allowedTypes = new Set([
     "image/avif",
@@ -81,20 +86,46 @@ export const uploadAdminMedia = async (
         });
     }
 
-    const fileType = await fileTypeFromBuffer(data)
-        .catch(() => undefined);
+    let mimeType: string;
 
-    if (!fileType || !allowedTypes.has(fileType.mime)) {
-        return reply.code(415).send({
-            success: false,
-            message:
-                "Unsupported file format. Use AVIF, JPEG, PNG, WebP, MP4 or WebM.",
-        });
+    // SVG validation
+    if (fileName.toLowerCase().endsWith(".svg")) {
+        if (data.length > MAX_SVG_SIZE) {
+            return reply.code(413).send({
+                success: false,
+                message: "SVG file size cannot exceed 512 KiB.",
+            });
+        }
+
+        if (!validateSvg(data)) {
+            return reply.code(415).send({
+                success: false,
+                message:
+                    "Invalid or unsupported SVG. Please upload a static SVG logo.",
+            });
+        }
+
+        mimeType = "image/svg+xml";
+    } else {
+        // Raster image and video validation
+        const fileType = await fileTypeFromBuffer(data)
+            .catch(() => undefined);
+
+        if (!fileType || !allowedTypes.has(fileType.mime)) {
+            return reply.code(415).send({
+                success: false,
+                message:
+                    "Unsupported file format. Use AVIF, JPEG, PNG, WebP, SVG, MP4 or WebM.",
+            });
+        }
+
+        mimeType = fileType.mime;
     }
 
+    // Upload media
     const { file, isDuplicate } = await uploadMedia({
         fileName,
-        mimeType: fileType.mime,
+        mimeType,
         data,
     });
 
