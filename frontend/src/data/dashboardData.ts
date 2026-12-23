@@ -53,7 +53,7 @@ export const getDashboardStats = (
 ];
 
 const contentDescriptions: Record<string, string> = {
-    "/admin/hero": "Manage homepage banners and videos",
+    "/admin/banners": "Manage hero and feature sections",
     "/admin/la-maison": "Manage brand stories and heritage cards",
     "/admin/cars": "Manage car models, images and videos",
     "/admin/quotes": "Manage animated typewriter quotes",

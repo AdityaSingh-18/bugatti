@@ -5,11 +5,16 @@ import { AdminLayout } from "./layouts/AdminLayout";
 
 import { Home } from "./pages/Home";
 import { Dashboard } from "./pages/admin/Dashboard";
+import { Banners } from "./pages/admin/Banners";
 import { Cars } from "./pages/admin/Cars";
 
 import { adminNavigation } from "./data/adminNavigation";
 
-const implementedRoutes = ["/admin", "/admin/cars"];
+const implementedRoutes = [
+    "/admin",
+    "/admin/banners",
+    "/admin/cars",
+];
 
 export const App = () => {
     return (
@@ -21,6 +26,9 @@ export const App = () => {
 
                 <Route path="/admin" element={<AdminLayout />}>
                     <Route index element={<Dashboard />} />
+
+                    <Route path="banners" element={<Banners />} />
+
                     <Route path="cars" element={<Cars />} />
 
                     {adminNavigation

@@ -26,8 +26,8 @@ export const adminNavigation = [
         title: "Content",
         items: [
             {
-                name: "Hero Sections",
-                path: "/admin/hero",
+                name: "Banner Sections",
+                path: "/admin/banners",
                 icon: PanelTop,
             },
             {
