@@ -24,6 +24,7 @@ import type {
 
 type StoryScope = "public" | "admin";
 
+const MAX_PUBLISHED = 3;
 const allowedImageTypes = new Set([
     "image/avif",
     "image/jpeg",
@@ -240,5 +241,265 @@ export const updateBrandStory = async (
         }
 
         return formatBrandStory(updatedStory, "admin");
+    });
+};
+
+// Find an existing Brand Story
+const findStory = async (
+    tx: DatabaseTransaction,
+    id: number
+) => {
+    const [story] = await tx
+        .select()
+        .from(brandStories)
+        .where(eq(brandStories.id, id))
+        .limit(1);
+
+    if (!story) {
+        throw new BrandStoryServiceError(
+            "Brand Story not found.",
+            404
+        );
+    }
+
+    return story;
+};
+
+// Get published Brand Story IDs in display order
+const publishedIds = async (
+    tx: DatabaseTransaction
+) => {
+    const rows = await tx
+        .select({
+            id: brandStories.id,
+        })
+        .from(brandStories)
+        .where(eq(brandStories.isPublished, true))
+        .orderBy(asc(brandStories.displayOrder));
+
+    return rows.map((row) => row.id);
+};
+
+// Prevent removal of the last published story
+const checkRemoval = (
+    story: BrandStory,
+    ids: number[]
+) => {
+    if (story.isPublished && ids.length <= 1) {
+        throw new BrandStoryServiceError(
+            "Keep at least one story published.",
+            409
+        );
+    }
+};
+
+// Apply published display positions
+const applyOrder = async (
+    tx: DatabaseTransaction,
+    ids: number[]
+) => {
+    await tx.execute(
+        sql`
+            SET CONSTRAINTS brand_stories_display_order_unique DEFERRED
+        `
+    );
+
+    for (const [index, id] of ids.entries()) {
+        await tx
+            .update(brandStories)
+            .set({
+                displayOrder: index + 1,
+            })
+            .where(eq(brandStories.id, id));
+    }
+};
+
+// Publish or unpublish Brand Story
+export const setStoryPublished = async (
+    id: number,
+    isPublished: boolean
+) => {
+    return withTransaction(async (tx) => {
+        await lockBrandStoryCollection(tx);
+
+        const story = await findStory(tx, id);
+        const ids = await publishedIds(tx);
+
+        // Return existing state when no change is required
+        if (story.isPublished === isPublished) {
+            return {
+                story: formatBrandStory(story, "admin"),
+                publishedIds: ids,
+            };
+        }
+
+        // Prevent publishing more than three stories
+        if (
+            isPublished &&
+            ids.length >= MAX_PUBLISHED
+        ) {
+            throw new BrandStoryServiceError(
+                "Only three stories can be published at once.",
+                409
+            );
+        }
+
+        // Prevent unpublishing the last published story
+        if (!isPublished) {
+            checkRemoval(story, ids);
+        }
+
+        const next = isPublished
+            ? [...ids, id]
+            : ids.filter((value) => value !== id);
+
+        const [updated] = await tx
+            .update(brandStories)
+            .set({
+                isPublished,
+                displayOrder: isPublished ? next.length : null,
+            })
+            .where(eq(brandStories.id, id))
+            .returning();
+
+        if (!updated) {
+            throw new BrandStoryServiceError(
+                "Unable to update the publication status.",
+                409
+            );
+        }
+
+        // Remove gaps after unpublishing
+        if (!isPublished) {
+            await applyOrder(tx, next);
+        }
+
+        return {
+            story: formatBrandStory(updated, "admin"),
+            publishedIds: next,
+        };
+    });
+};
+
+// Delete Brand Story
+export const deleteBrandStory = async (
+    id: number
+) => {
+    return withTransaction(async (tx) => {
+        await lockBrandStoryCollection(tx);
+
+        const story = await findStory(tx, id);
+        const ids = await publishedIds(tx);
+
+        checkRemoval(story, ids);
+
+        await tx
+            .delete(brandStories)
+            .where(eq(brandStories.id, id));
+
+        const next = ids.filter(
+            (value) => value !== id
+        );
+
+        // Remove gaps after deleting a published story
+        if (story.isPublished) {
+            await applyOrder(tx, next);
+        }
+
+        return {
+            id,
+            publishedIds: next,
+        };
+    });
+};
+
+// Duplicate Brand Story
+export const duplicateBrandStory = async (
+    id: number
+) => {
+    return withTransaction(async (tx) => {
+        await lockBrandStoryCollection(tx);
+
+        const story = await findStory(tx, id);
+
+        const content = await prepareBrandStoryContent(
+            tx,
+            story
+        );
+
+        const suffix = " (Copy)";
+
+        const title = Array.from(story.title)
+            .slice(0, 150 - suffix.length)
+            .join("")
+            .trimEnd() + suffix;
+
+        const [copy] = await tx
+            .insert(brandStories)
+            .values({
+                ...content,
+                title,
+                isPublished: false,
+                displayOrder: null,
+            })
+            .returning();
+
+        if (!copy) {
+            throw new BrandStoryServiceError(
+                "Unable to duplicate Brand Story.",
+                500
+            );
+        }
+
+        return formatBrandStory(copy, "admin");
+    });
+};
+
+// Reorder published Brand Stories
+export const reorderBrandStories = async (
+    storyIds: number[],
+    previousIds: number[]
+) => {
+    return withTransaction(async (tx) => {
+        await lockBrandStoryCollection(tx);
+
+        const ids = await publishedIds(tx);
+
+        // Prevent overwriting a newer display order
+        if (
+            ids.length !== previousIds.length ||
+            ids.some(
+                (id, index) => id !== previousIds[index]
+            )
+        ) {
+            throw new BrandStoryServiceError(
+                "The published stories changed. Refresh and try again.",
+                409
+            );
+        }
+
+        // Ensure every published story is included exactly once
+        if (
+            storyIds.length !== ids.length ||
+            new Set(storyIds).size !== ids.length ||
+            storyIds.some((id) => !ids.includes(id))
+        ) {
+            throw new BrandStoryServiceError(
+                "Include each published story exactly once.",
+                400
+            );
+        }
+
+        const hasChanges = storyIds.some(
+            (id, index) => id !== ids[index]
+        );
+
+        if (hasChanges) {
+            await applyOrder(tx, storyIds);
+        }
+
+        return {
+            publishedIds: storyIds,
+        };
     });
 };

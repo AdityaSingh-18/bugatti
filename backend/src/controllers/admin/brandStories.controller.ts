@@ -7,6 +7,10 @@ import {
     getBrandStories,
     createBrandStory,
     updateBrandStory,
+    deleteBrandStory,
+    duplicateBrandStory,
+    setStoryPublished,
+    reorderBrandStories,
     BrandStoryServiceError,
 } from "../../services/brandStories.service.js";
 
@@ -168,6 +172,212 @@ export const updateAdminBrandStory = async (
             .send({
                 success: true,
                 data: story,
+            });
+    } catch (error) {
+        return handleBrandStoryError(
+            error,
+            request,
+            reply
+        );
+    }
+};
+
+// Publish or unpublish Brand Story
+export const updateAdminBrandStoryPublication = async (
+    request: FastifyRequest<{
+        Params: BrandStoryParams;
+    }>,
+    reply: FastifyReply
+) => {
+    const id = parseBrandStoryId(request.params.id);
+
+    if (id === null) {
+        return reply.code(400).send({
+            success: false,
+            message: "Invalid Brand Story ID.",
+        });
+    }
+
+    const body = request.body;
+
+    if (
+        !body ||
+        typeof body !== "object" ||
+        Array.isArray(body) ||
+        !("isPublished" in body) ||
+        typeof body.isPublished !== "boolean" ||
+        Object.keys(body).length !== 1
+    ) {
+        return reply.code(400).send({
+            success: false,
+            message: "A valid publication status is required.",
+        });
+    }
+
+    try {
+        const result = await setStoryPublished(
+            id,
+            body.isPublished
+        );
+
+        return reply
+            .code(200)
+            .header("Cache-Control", "private, no-store")
+            .send({
+                success: true,
+                data: result,
+            });
+    } catch (error) {
+        return handleBrandStoryError(
+            error,
+            request,
+            reply
+        );
+    }
+};
+
+// Delete Brand Story
+export const deleteAdminBrandStory = async (
+    request: FastifyRequest<{
+        Params: BrandStoryParams;
+    }>,
+    reply: FastifyReply
+) => {
+    const id = parseBrandStoryId(request.params.id);
+
+    if (id === null) {
+        return reply.code(400).send({
+            success: false,
+            message: "Invalid Brand Story ID.",
+        });
+    }
+
+    try {
+        const result = await deleteBrandStory(id);
+
+        return reply
+            .code(200)
+            .header("Cache-Control", "private, no-store")
+            .send({
+                success: true,
+                data: result,
+            });
+    } catch (error) {
+        return handleBrandStoryError(
+            error,
+            request,
+            reply
+        );
+    }
+};
+
+// Duplicate Brand Story
+export const duplicateAdminBrandStory = async (
+    request: FastifyRequest<{
+        Params: BrandStoryParams;
+    }>,
+    reply: FastifyReply
+) => {
+    const id = parseBrandStoryId(request.params.id);
+
+    if (id === null) {
+        return reply.code(400).send({
+            success: false,
+            message: "Invalid Brand Story ID.",
+        });
+    }
+
+    try {
+        const story = await duplicateBrandStory(id);
+
+        return reply
+            .code(201)
+            .header("Cache-Control", "private, no-store")
+            .send({
+                success: true,
+                data: story,
+            });
+    } catch (error) {
+        return handleBrandStoryError(
+            error,
+            request,
+            reply
+        );
+    }
+};
+
+// Reorder published Brand Stories
+export const reorderAdminBrandStories = async (
+    request: FastifyRequest,
+    reply: FastifyReply
+) => {
+    const body = request.body;
+
+    if (
+        !body ||
+        typeof body !== "object" ||
+        Array.isArray(body) ||
+        !("storyIds" in body) ||
+        !("previousIds" in body) ||
+        Object.keys(body).length !== 2
+    ) {
+        return reply.code(400).send({
+            success: false,
+            message: "Invalid reorder request.",
+        });
+    }
+
+    const { storyIds, previousIds } = body;
+
+    if (
+        !Array.isArray(storyIds) ||
+        !Array.isArray(previousIds) ||
+        storyIds.length === 0 ||
+        storyIds.length > 3 ||
+        storyIds.length !== previousIds.length ||
+        !storyIds.every(isValidBrandStoryId) ||
+        !previousIds.every(isValidBrandStoryId)
+    ) {
+        return reply.code(400).send({
+            success: false,
+            message: "Invalid Brand Story order.",
+        });
+    }
+
+    const uniqueIds = new Set(storyIds);
+    const originalIds = new Set(previousIds);
+
+    if (
+        uniqueIds.size !== storyIds.length ||
+        originalIds.size !== previousIds.length
+    ) {
+        return reply.code(400).send({
+            success: false,
+            message: "Duplicate Brand Story IDs are not allowed.",
+        });
+    }
+
+    if (
+        !storyIds.every((id) => originalIds.has(id))
+    ) {
+        return reply.code(400).send({
+            success: false,
+            message: "Both orders must contain the same Brand Stories.",
+        });
+    }
+
+    try {
+        const result = await reorderBrandStories(
+            storyIds,
+            previousIds
+        );
+
+        return reply
+            .code(200)
+            .header("Cache-Control", "private, no-store")
+            .send({
+                success: true,
+                data: result,
             });
     } catch (error) {
         return handleBrandStoryError(
