@@ -15,10 +15,7 @@ if (!databaseUrl) {
 }
 
 export default defineConfig({
-    schema: [
-        "./src/db/schema/media.ts",
-        "./src/db/schema/cars.ts",
-    ],
+    schema: "./src/db/schema/*.ts",
 
     out: "./drizzle",
 
