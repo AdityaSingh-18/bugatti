@@ -1,6 +1,14 @@
 import Fastify from "fastify";
 
 import {
+    publicBannersRoutes,
+} from "./routes/public/banners.routes.js";
+
+import {
+    adminBannersRoutes,
+} from "./routes/admin/banners.routes.js";
+
+import {
     publicCarsRoutes,
 } from "./routes/public/cars.routes.ts";
 
@@ -25,7 +33,6 @@ export const buildApp = () => {
     });
 
     // Health Check
-
     app.get("/api/health", async (_request, reply) => {
         return reply.code(200).send({
             success: true,
@@ -34,6 +41,9 @@ export const buildApp = () => {
     });
 
     // Public Routes
+    app.register(publicBannersRoutes, {
+        prefix: "/api/public",
+    });
 
     app.register(publicCarsRoutes, {
         prefix: "/api/public/cars",
@@ -44,11 +54,14 @@ export const buildApp = () => {
     });
 
     // Local Development Admin Routes
-
     if (
         process.env.NODE_ENV === "development" &&
         !process.env.VERCEL
     ) {
+        app.register(adminBannersRoutes, {
+            prefix: "/api/admin",
+        });
+        
         app.register(adminCarsRoutes, {
             prefix: "/api/admin/cars",
         });
@@ -59,7 +72,6 @@ export const buildApp = () => {
     }
 
     // Not Found Handler
-
     app.setNotFoundHandler((_request, reply) => {
         return reply.code(404).send({
             success: false,
@@ -68,7 +80,6 @@ export const buildApp = () => {
     });
 
     // Global Error Handler
-
     app.setErrorHandler((error, request, reply) => {
         request.log.error({
             err: error,

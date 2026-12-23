@@ -11,15 +11,18 @@ import { db } from "../db/index.js";
 import {
     cars,
     media,
+    banner,
 } from "../db/schema/index.js";
 
 type MediaScope = "public" | "admin";
 
+// Get media by ID
 export const getMediaById = async (
     id: number,
     scope: MediaScope
 ) => {
-    const publishedReference = db
+    // Check published car references
+    const publishedCarReference = db
         .select({
             id: cars.id,
         })
@@ -35,6 +38,24 @@ export const getMediaById = async (
             )
         );
 
+    // Check published banner references
+    const publishedBannerReference = db
+        .select({
+            id: banner.id,
+        })
+        .from(banner)
+        .where(
+            and(
+                eq(banner.isPublished, true),
+
+                or(
+                    eq(banner.videoId, media.id),
+                    eq(banner.logoId, media.id)
+                )
+            )
+        );
+
+    // Retrieve media
     const [record] = await db
         .select({
             id: media.id,
@@ -49,7 +70,10 @@ export const getMediaById = async (
             and(
                 eq(media.id, id),
                 scope === "public"
-                    ? exists(publishedReference)
+                    ? or(
+                        exists(publishedCarReference),
+                        exists(publishedBannerReference)
+                    )
                     : undefined
             )
         )
