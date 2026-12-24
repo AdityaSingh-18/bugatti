@@ -12,6 +12,9 @@ import { adminQuotesRoutes } from "./routes/admin/quotes.routes.js";
 import { publicCarsRoutes } from "./routes/public/cars.routes.ts";
 import { adminCarsRoutes } from "./routes/admin/cars.routes.ts";
 
+import { publicLivePostsRoutes } from "./routes/public/livePosts.routes.js";
+import { adminLivePostsRoutes } from "./routes/admin/livePosts.routes.js";
+
 import { publicMediaRoutes, adminMediaRoutes } from "./routes/media.routes.ts";
 
 export const buildApp = () => {
@@ -50,6 +53,10 @@ export const buildApp = () => {
         prefix: "/api/public/cars",
     });
 
+    app.register(publicLivePostsRoutes, {
+        prefix: "/api/public/posts",
+    });
+
     app.register(publicMediaRoutes, {
         prefix: "/api/media",
     });
@@ -73,6 +80,10 @@ export const buildApp = () => {
 
         app.register(adminCarsRoutes, {
             prefix: "/api/admin/cars",
+        });
+
+        app.register(adminLivePostsRoutes, {
+            prefix: "/api/admin/posts",
         });
 
         app.register(adminMediaRoutes, {

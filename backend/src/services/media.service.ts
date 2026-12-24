@@ -13,6 +13,7 @@ import {
     media,
     banner,
     brandStories,
+    livePosts,
 } from "../db/schema/index.js";
 
 type MediaScope = "public" | "admin";
@@ -69,6 +70,19 @@ export const getMediaById = async (
             )
         );
 
+    // Check published Live Post references
+    const publishedLivePostReference = db
+        .select({
+            id: livePosts.id,
+        })
+        .from(livePosts)
+        .where(
+            and(
+                eq(livePosts.isPublished, true),
+                eq(livePosts.imageId, media.id)
+            )
+        );
+
     // Retrieve media
     const [record] = await db
         .select({
@@ -87,7 +101,8 @@ export const getMediaById = async (
                     ? or(
                         exists(publishedBannerReference),
                         exists(publishedBrandStoryReference),
-                        exists(publishedCarReference)
+                        exists(publishedCarReference),
+                        exists(publishedLivePostReference)
                     )
                     : undefined
             )
