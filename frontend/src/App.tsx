@@ -7,6 +7,7 @@ import { Home } from "./pages/Home";
 import { Dashboard } from "./pages/admin/Dashboard";
 import { Banners } from "./pages/admin/Banners";
 import { BrandStories } from "./pages/admin/BrandStories";
+import { Quotes } from "./pages/admin/Quotes";
 import { Cars } from "./pages/admin/Cars";
 
 import { adminNavigation } from "./data/adminNavigation";
@@ -15,6 +16,7 @@ const implementedRoutes = [
     "/admin",
     "/admin/banners",
     "/admin/brand-stories",
+    "/admin/quotes",
     "/admin/cars",
 ];
 
@@ -30,6 +32,7 @@ export const App = () => {
                     <Route index element={<Dashboard />} />
                     <Route path="banners" element={<Banners />} />
                     <Route path="brand-stories" element={<BrandStories />} />
+                    <Route path="quotes" element={<Quotes />} />
                     <Route path="cars" element={<Cars />} />
 
                     {adminNavigation
