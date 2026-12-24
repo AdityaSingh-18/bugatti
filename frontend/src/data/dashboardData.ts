@@ -11,8 +11,8 @@ import { postData } from "./postData";
 import { quotesData } from "./quotesData";
 
 export const getDashboardStats = (
-    brandStoryCount: number | string,
-    carCount: number | string
+    carCount: number | string,
+    brandStoryCount: number | string
 ) => [
     {
         id: 1,
