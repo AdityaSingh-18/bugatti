@@ -7,6 +7,10 @@ import {
     getAdminLivePostList,
     createLivePost,
     updateLivePost,
+    deleteLivePost,
+    duplicateLivePost,
+    updateLivePostPublication,
+    reorderLivePosts,
 } from "../../services/livePosts.service.js";
 
 import {
@@ -14,6 +18,8 @@ import {
     parseLivePostId,
     parseCreateLivePost,
     parseUpdateLivePost,
+    parseLivePostPublication,
+    parseLivePostOrder,
 } from "../../validators/livePost.validator.js";
 
 type LivePostParams = {
@@ -141,6 +147,141 @@ export const updateAdminLivePost = async (
             .send({
                 success: true,
                 data: post,
+            });
+    } catch (error) {
+        return handleLivePostError(
+            error,
+            request,
+            reply
+        );
+    }
+};
+
+// Delete Live Post
+export const deleteAdminLivePost = async (
+    request: FastifyRequest<{
+        Params: LivePostParams;
+    }>,
+    reply: FastifyReply
+) => {
+    try {
+        const id = parseLivePostId(
+            request.params.id
+        );
+
+        const posts = await deleteLivePost(id);
+
+        return reply
+            .code(200)
+            .header("Cache-Control", "private, no-store")
+            .send({
+                success: true,
+                data: posts,
+                count: posts.length,
+            });
+    } catch (error) {
+        return handleLivePostError(
+            error,
+            request,
+            reply
+        );
+    }
+};
+
+// Duplicate Live Post
+export const duplicateAdminLivePost = async (
+    request: FastifyRequest<{
+        Params: LivePostParams;
+    }>,
+    reply: FastifyReply
+) => {
+    try {
+        const id = parseLivePostId(
+            request.params.id
+        );
+
+        const posts = await duplicateLivePost(id);
+
+        return reply
+            .code(201)
+            .header("Cache-Control", "private, no-store")
+            .send({
+                success: true,
+                data: posts,
+                count: posts.length,
+            });
+    } catch (error) {
+        return handleLivePostError(
+            error,
+            request,
+            reply
+        );
+    }
+};
+
+// Update Live Post publication status
+export const updateAdminLivePostPublication = async (
+    request: FastifyRequest<{
+        Params: LivePostParams;
+    }>,
+    reply: FastifyReply
+) => {
+    try {
+        const id = parseLivePostId(
+            request.params.id
+        );
+
+        const isPublished = parseLivePostPublication(
+            request.body
+        );
+
+        const posts = await updateLivePostPublication(
+            id,
+            isPublished
+        );
+
+        return reply
+            .code(200)
+            .header("Cache-Control", "private, no-store")
+            .send({
+                success: true,
+                data: posts,
+                count: posts.length,
+            });
+    } catch (error) {
+        return handleLivePostError(
+            error,
+            request,
+            reply
+        );
+    }
+};
+
+// Reorder published Live Posts
+export const reorderAdminLivePosts = async (
+    request: FastifyRequest,
+    reply: FastifyReply
+) => {
+    try {
+        const {
+            postIds,
+            previousIds,
+        } = parseLivePostOrder(
+            request.body
+        );
+
+        const posts = await reorderLivePosts(
+            postIds,
+            previousIds
+        );
+
+        return reply
+            .code(200)
+            .header("Cache-Control", "private, no-store")
+            .send({
+                success: true,
+                data: posts,
+                count: posts.length,
             });
     } catch (error) {
         return handleLivePostError(

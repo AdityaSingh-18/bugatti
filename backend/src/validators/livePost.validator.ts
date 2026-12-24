@@ -198,3 +198,110 @@ export const parseUpdateLivePost = (
 
     return updates;
 };
+
+export type LivePostOrderInput = {
+    postIds: number[];
+    previousIds: number[];
+};
+
+// Validate Live Post action body
+const readActionBody = (
+    value: unknown,
+    fields: string[]
+) => {
+    if (
+        typeof value !== "object" ||
+        value === null ||
+        Array.isArray(value)
+    ) {
+        throw new LivePostError(
+            "Invalid Live Post request."
+        );
+    }
+
+    const body = value as Record<string, unknown>;
+    if (
+        Object.keys(body).some(
+            (key) => !fields.includes(key)
+        )
+    ) {
+        throw new LivePostError(
+            "Unexpected Live Post fields."
+        );
+    }
+
+    return body;
+};
+
+// Parse publication status
+export const parseLivePostPublication = (
+    value: unknown
+) => {
+    const body = readActionBody(
+        value,
+        ["isPublished"]
+    );
+
+    if (typeof body.isPublished !== "boolean") {
+        throw new LivePostError(
+            "A valid publication status is required."
+        );
+    }
+
+    return body.isPublished;
+};
+
+// Validate Live Post order IDs
+const readPostIds = (value: unknown): number[] => {
+    if (
+        !Array.isArray(value) ||
+        value.length === 0 ||
+        value.some(
+            (id) =>
+                typeof id !== "number" ||
+                !Number.isSafeInteger(id) ||
+                id < 1 ||
+                id > MAX_INTEGER
+        )
+    ) {
+        throw new LivePostError(
+            "Invalid Live Post order."
+        );
+    }
+
+    if (new Set(value).size !== value.length) {
+        throw new LivePostError(
+            "Duplicate Live Post IDs are not allowed."
+        );
+    }
+
+    return value;
+};
+
+// Parse Live Post reorder request
+export const parseLivePostOrder = (
+    value: unknown
+): LivePostOrderInput => {
+    const body = readActionBody(
+        value,
+        ["postIds", "previousIds"]
+    );
+
+    const postIds = readPostIds(body.postIds);
+    const previousIds = readPostIds(body.previousIds);
+    const originalIds = new Set(previousIds);
+
+    if (
+        postIds.length !== previousIds.length ||
+        !postIds.every((id) => originalIds.has(id))
+    ) {
+        throw new LivePostError(
+            "Both orders must contain the same Live Posts."
+        );
+    }
+
+    return {
+        postIds,
+        previousIds,
+    };
+};
