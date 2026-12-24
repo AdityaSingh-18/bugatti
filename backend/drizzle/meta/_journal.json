@@ -43,6 +43,13 @@
       "when": 1798097073597,
       "tag": "0005_create_quotes_table",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798111825020,
+      "tag": "0006_create_live_posts_table",
+      "breakpoints": true
     }
   ]
 }

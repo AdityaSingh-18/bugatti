@@ -76,7 +76,14 @@ const fieldsConfig = [
 
 // Validate button destination
 const isValidButtonUrl = (value: string) => {
-    if (/[\s\\\u0000-\u001f\u007f]/u.test(value)) {
+    if (
+        /[\s\\]/u.test(value) ||
+        Array.from(value).some((character) => {
+            const code = character.charCodeAt(0);
+
+            return code < 32 || code === 127;
+        })
+    ) {
         return false;
     }
 
