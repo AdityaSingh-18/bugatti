@@ -4,6 +4,7 @@ import {
     Heart,
     ImageOff,
     MessageCircle,
+    Pencil,
 } from "lucide-react";
 
 import {
@@ -18,11 +19,15 @@ import type { AdminLivePost } from "../../../types/livePost";
 type Props = {
     post: AdminLivePost;
     index: number;
+    disabled: boolean;
+    onEdit: (post: AdminLivePost) => void;
 };
 
 export const LivePostCard = ({
     post,
     index,
+    disabled,
+    onEdit,
 }: Props) => {
     const reduceMotion = useReducedMotion();
 
@@ -124,12 +129,36 @@ export const LivePostCard = ({
 
             {/* Post details */}
             <div className="flex flex-1 flex-col justify-between gap-4 px-5 pt-4 pb-5">
-                <h3
-                    title={post.imageAlt}
-                    className="line-clamp-2 wrap-anywhere text-[15px] leading-6 font-semibold tracking-tight text-admin-text"
-                >
-                    {post.imageAlt}
-                </h3>
+                {/* Post description and actions */}
+                <div className="flex items-start justify-between gap-3">
+                    <h3
+                        title={post.imageAlt}
+                        className="min-w-0 flex-1 line-clamp-2 wrap-anywhere text-[15px] leading-6 
+                            font-semibold tracking-tight text-admin-text"
+                    >
+                        {post.imageAlt}
+                    </h3>
+
+                    <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => onEdit(post)}
+                        aria-label={`Edit ${post.imageAlt}`}
+                        title="Edit post"
+                        className="flex size-9 shrink-0 cursor-pointer
+                            items-center justify-center rounded-lg
+                            border border-admin-border text-admin-muted
+                            transition-colors duration-200
+                            enabled:hover:bg-admin-primary-light
+                            enabled:hover:text-admin-primary
+                            disabled:cursor-wait disabled:opacity-50
+                            focus-visible:outline-2
+                            focus-visible:outline-offset-2
+                            focus-visible:outline-admin-primary"
+                    >
+                        <Pencil size={16} strokeWidth={1.7} />
+                    </button>
+                </div>
 
                 {/* Engagement */}
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-admin-border pt-4">

@@ -1,6 +1,11 @@
 import { api } from "../lib/api";
 
-import type { AdminLivePost } from "../types/livePost";
+import { uploadMedia } from "./media.service";
+
+import type {
+    AdminLivePost,
+    LivePostFields,
+} from "../types/livePost";
 
 // Get all admin Live Posts
 export const getAdminLivePosts = async (
@@ -40,6 +45,43 @@ export const getAdminLivePosts = async (
     ) {
         throw new Error("Invalid Live Posts response.");
     }
+
+    return response.data;
+};
+
+// Create or update Live Post
+export const saveAdminLivePost = async (
+    post: AdminLivePost | null,
+    fields: LivePostFields,
+    file: File | null
+): Promise<AdminLivePost> => {
+    const imageId = file
+        ? (await uploadMedia(file)).id
+        : post?.imageId;
+
+    if (!imageId) {
+        throw new Error("Choose a post image.");
+    }
+
+    const path = post
+        ? `/admin/posts/${post.id}`
+        : "/admin/posts";
+
+    const response = await api<AdminLivePost>(
+        path,
+        {
+            method: post ? "PATCH" : "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                imageId,
+                imageAlt: fields.imageAlt.trim().normalize("NFC"),
+                likeCount: fields.likeCount,
+                commentCount: fields.commentCount,
+            }),
+        }
+    );
 
     return response.data;
 };

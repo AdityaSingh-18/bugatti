@@ -1,14 +1,25 @@
+import { useState } from "react";
+
 import {
     AlertCircle,
     Images,
+    Plus,
     RefreshCw,
     SearchX,
 } from "lucide-react";
 
 import { LivePostCard } from "../../components/admin/livePosts/LivePostCard";
 import { LivePostFilters } from "../../components/admin/livePosts/LivePostFilters";
+import { LivePostForm } from "../../components/admin/livePosts/LivePostForm";
 
 import { useAdminLivePosts } from "../../hooks/useAdminLivePosts";
+
+import type {
+  AdminLivePost,
+  LivePostEditorState,
+} from "../../types/livePost";
+
+import { notify } from "../../lib/toast";
 
 // Gallery layout
 const galleryClass = `grid grid-cols-1 gap-5 p-4 @xl:px-6 @xl:py-6 @[38rem]:grid-cols-2 @[62rem]:grid-cols-3`;
@@ -45,6 +56,7 @@ const LivePostSkeleton = () => {
 export const LivePosts = () => {
     const {
         posts,
+        setPosts,
         filteredPosts,
         filters,
         setFilters,
@@ -54,6 +66,56 @@ export const LivePosts = () => {
         error,
         refetch,
     } = useAdminLivePosts();
+
+    const [editor, setEditor] = useState<LivePostEditorState | null>(null);
+
+    // Handle successful post creation and editing
+    const handleSave = (savedPost: AdminLivePost) => {
+        const isEditing = Boolean(editor?.post);
+
+        setPosts((previous) => {
+            if (isEditing) {
+                return previous.map(
+                    (post) => post.id === savedPost.id
+                        ? savedPost
+                        : post
+                );
+            }
+
+            const published = previous.filter(
+                (post) => post.isPublished
+            );
+
+            const drafts = previous.filter(
+                (post) => !post.isPublished
+            );
+
+            return [
+                ...published,
+                savedPost,
+                ...drafts,
+            ];
+        });
+
+        setEditor(null);
+
+        if (!isEditing) {
+            resetFilters();
+        }
+
+        notify.success(
+            isEditing
+                ? "Post updated"
+                : savedPost.isPublished
+                    ? "Post published"
+                    : "Draft created",
+            isEditing
+                ? "Your changes have been saved."
+                : savedPost.isPublished
+                    ? "Your first Live Post has been published."
+                    : "Your post has been saved as a draft."
+        );
+    };
 
     const initialLoading = isLoading && posts.length === 0;
 
@@ -97,6 +159,25 @@ export const LivePosts = () => {
                                 : ""
                             }
                         />
+                    </button>
+
+                    {/* Add post */}
+                    <button
+                        type="button"
+                        disabled={isLoading || Boolean(error)}
+                        onClick={() => setEditor({
+                            post: null,
+                        })}
+                        className="inline-flex h-11 cursor-pointer items-center
+                            justify-center gap-2 rounded-xl bg-admin-primary
+                            px-5 text-sm font-medium text-white shadow-sm
+                            transition-all duration-200
+                            enabled:hover:bg-admin-primary-hover
+                            motion-safe:enabled:active:scale-[0.98]
+                            disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        <Plus size={18} strokeWidth={1.8} />
+                        Add Post
                     </button>
                 </div>
             </header>
@@ -168,13 +249,25 @@ export const LivePosts = () => {
                         </div>
 
                         <h2 className="mt-5 text-xl font-semibold tracking-tight text-admin-text">
-                            No posts yet
+                            Create your first post
                         </h2>
 
                         <p className="mt-2 max-w-sm text-sm leading-6 text-admin-muted">
-                            Your Bugatti Live collection is empty.
-                            New posts will appear here once created.
+                            Upload an image and add engagement details to start your Bugatti Live collection.
                         </p>
+
+                        <button
+                            type="button"
+                            onClick={() => setEditor({
+                                post: null,
+                            })}
+                            className="mt-6 inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl
+                                bg-admin-primary px-5 text-sm font-medium text-white shadow-sm transition-all duration-200
+                                hover:bg-admin-primary-hover motion-safe:active:scale-[0.98]"
+                        >
+                            <Plus size={17} strokeWidth={1.8} />
+                            Create post
+                        </button>
                     </div>
                 ) : filteredPosts.length === 0 ? (
                     /* No search results */
@@ -210,6 +303,10 @@ export const LivePosts = () => {
                                     key={post.id}
                                     post={post}
                                     index={index}
+                                    disabled={isLoading}
+                                    onEdit={(post) => setEditor({
+                                        post,
+                                    })}
                                 />
                             ))}
                         </div>
@@ -248,6 +345,16 @@ export const LivePosts = () => {
                     </>
                 )}
             </section>
+
+            {/* Live Post editor */}
+            {editor && (
+                <LivePostForm
+                    post={editor.post}
+                    isFirstPost={counts.published === 0}
+                    onSave={handleSave}
+                    onCancel={() => setEditor(null)}
+                />
+            )}
         </div>
     );
 };

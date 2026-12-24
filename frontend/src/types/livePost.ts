@@ -24,6 +24,18 @@ export type LivePostFilterState = {
     status: LivePostStatus;
 };
 
+export type LivePostFields = {
+    imageAlt: string;
+    likeCount: number;
+    commentCount: number;
+};
+
+export type LivePostEditorState = {
+    post: AdminLivePost | null;
+};
+
+export const MAX_ENGAGEMENT_COUNT = 2147483647;
+
 export const MIN_PUBLISHED_POSTS = 1;
 
 export const MAX_IMAGE_ALT_LENGTH = 255;
