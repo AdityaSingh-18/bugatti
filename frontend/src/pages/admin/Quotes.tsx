@@ -5,6 +5,7 @@ import {
 
 import {
     AlertCircle,
+    ArrowUpDown,
     Plus,
     Quote,
     RefreshCw,
@@ -15,14 +16,17 @@ import {
 
 import { QuoteList } from "../../components/admin/quotes/QuoteList";
 import { QuoteForm } from "../../components/admin/quotes/QuoteForm";
+import { DeleteQuoteDialog } from "../../components/admin/quotes/DeleteQuoteDialog";
+import { ReorderQuotesDialog } from "../../components/admin/quotes/ReorderQuotesDialog";
 
 import { useAdminQuotes } from "../../hooks/useAdminQuotes";
 
 import { notify } from "../../lib/toast";
 
-import type {
-    AdminQuote,
-    QuoteEditorState,
+import {
+    MIN_QUOTES,
+    type AdminQuote,
+    type QuoteEditorState,
 } from "../../types/quote";
 
 // Loading skeleton
@@ -71,6 +75,8 @@ export const Quotes = () => {
     const searchRef = useRef<HTMLInputElement>(null);
 
     const [editor, setEditor] = useState<QuoteEditorState | null>(null);
+    const [deleteQuote, setDeleteQuote] = useState<AdminQuote | null>(null);
+    const [isReordering, setIsReordering] = useState(false);
 
     const initialLoading = isLoading && quotes.length === 0;
 
@@ -97,6 +103,28 @@ export const Quotes = () => {
                 : initialSetup
                     ? "Your first two quotes have been added."
                     : "The quote has been added to your sequence."
+        );
+    };
+
+    // Handle successful deletion
+    const handleDeleteSuccess = (updatedQuotes: AdminQuote[]) => {
+        setQuotes(updatedQuotes);
+        setDeleteQuote(null);
+
+        notify.success(
+            "Quote deleted",
+            "The quote has been removed from your collection."
+        );
+    };
+
+    // Handle successful reordering
+    const handleReorderSuccess = (updatedQuotes: AdminQuote[]) => {
+        setQuotes(updatedQuotes);
+        setIsReordering(false);
+
+        notify.success(
+            "Quote order updated",
+            "The new homepage sequence has been saved."
         );
     };
 
@@ -140,6 +168,28 @@ export const Quotes = () => {
                             }
                         />
                     </button>
+
+                    {/* Reorder quotes */}
+                    {quotes.length >= MIN_QUOTES && (
+                        <button
+                            type="button"
+                            disabled={isLoading || Boolean(error)}
+                            onClick={() => setIsReordering(true)}
+                            className="inline-flex h-11 cursor-pointer
+                                items-center justify-center gap-2
+                                rounded-xl border border-admin-border
+                                bg-admin-card px-4 text-sm font-medium
+                                text-admin-text shadow-sm transition-all
+                                duration-200 enabled:hover:bg-admin-sidebar
+                                enabled:hover:border-admin-primary/30
+                                enabled:hover:text-admin-primary
+                                motion-safe:enabled:active:scale-[0.98]
+                                disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <ArrowUpDown size={17} strokeWidth={1.7} />
+                            Reorder
+                        </button>
+                    )}
 
                     {/* Add quote */}
                     <button
@@ -334,10 +384,12 @@ export const Quotes = () => {
                     <>
                         <QuoteList
                             quotes={filteredQuotes}
+                            totalQuotes={quotes.length}
                             disabled={isLoading}
                             onEdit={(quote) => setEditor({
                                 quote,
                             })}
+                            onDelete={(quote) => setDeleteQuote(quote)}
                         />
 
                         {/* Collection footer */}
@@ -359,7 +411,7 @@ export const Quotes = () => {
                             </p>
 
                             <p className="text-xs text-admin-muted">
-                                Minimum 2 quotes required
+                                Minimum {MIN_QUOTES} quotes required
                             </p>
                         </div>
                     </>
@@ -373,6 +425,25 @@ export const Quotes = () => {
                     quotes={quotes}
                     onSave={handleSave}
                     onCancel={() => setEditor(null)}
+                />
+            )}
+
+            {/* Delete confirmation */}
+            {deleteQuote && (
+                <DeleteQuoteDialog
+                    quote={deleteQuote}
+                    totalQuotes={quotes.length}
+                    onSuccess={handleDeleteSuccess}
+                    onCancel={() => setDeleteQuote(null)}
+                />
+            )}
+
+            {/* Reorder quotes */}
+            {isReordering && (
+                <ReorderQuotesDialog
+                    quotes={quotes}
+                    onSuccess={handleReorderSuccess}
+                    onCancel={() => setIsReordering(false)}
                 />
             )}
         </div>

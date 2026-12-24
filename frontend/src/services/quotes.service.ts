@@ -73,3 +73,39 @@ export const updateAdminQuote = async (
 
     return response.data;
 };
+
+// Delete quote
+export const deleteAdminQuote = async (
+    id: number
+): Promise<AdminQuote[]> => {
+    const response = await api<AdminQuote[]>(
+        `/admin/quotes/${id}`,
+        {
+            method: "DELETE",
+        }
+    );
+
+    return response.data;
+};
+
+// Reorder quotes
+export const reorderAdminQuotes = async (
+    quoteIds: number[],
+    previousIds: number[]
+): Promise<AdminQuote[]> => {
+    const response = await api<AdminQuote[]>(
+        "/admin/quotes/reorder",
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                quoteIds,
+                previousIds,
+            }),
+        }
+    );
+
+    return response.data;
+};

@@ -1,4 +1,7 @@
-import { Pencil } from "lucide-react";
+import {
+    Pencil,
+    Trash2,
+} from "lucide-react";
 
 import {
     motion,
@@ -7,28 +10,36 @@ import {
 
 import {
     MAX_QUOTE_LENGTH,
+    MIN_QUOTES,
     quoteLength,
     type AdminQuote,
 } from "../../../types/quote";
 
 type Props = {
     quotes: AdminQuote[];
+    totalQuotes: number;
     disabled: boolean;
     onEdit: (quote: AdminQuote) => void;
+    onDelete: (quote: AdminQuote) => void;
 };
 
 export const QuoteList = ({
     quotes,
+    totalQuotes,
     disabled,
     onEdit,
+    onDelete,
 }: Props) => {
     const reduceMotion = useReducedMotion();
+
+    const canDelete = totalQuotes > MIN_QUOTES;
 
     return (
         <div>
             {/* List heading */}
             <div className="hidden grid-cols-[64px_1fr_120px_80px] items-center gap-4 border-b border-admin-border
-                bg-admin-bg/60 px-6 py-3.5 text-[11px] font-semibold tracking-[1px] text-admin-muted uppercase @[42rem]:grid">
+                bg-admin-bg/60 px-6 py-3.5 text-[11px] font-semibold tracking-[1px] text-admin-muted uppercase @[42rem]:grid"
+            >
                 <span>Order</span>
                 <span>Quote</span>
                 <span>Characters</span>
@@ -92,6 +103,7 @@ export const QuoteList = ({
 
                         {/* Actions */}
                         <div className="flex items-center justify-end gap-2">
+                            {/* Edit quote */}
                             <button
                                 type="button"
                                 disabled={disabled}
@@ -110,6 +122,33 @@ export const QuoteList = ({
                                     focus-visible:outline-admin-primary"
                             >
                                 <Pencil size={16} strokeWidth={1.7} />
+                            </button>
+
+                            {/* Delete quote */}
+                            <button
+                                type="button"
+                                disabled={disabled || !canDelete}
+                                onClick={() => onDelete(quote)}
+                                aria-label={`Delete quote ${quote.displayOrder}`}
+                                title={
+                                    canDelete
+                                        ? "Delete quote"
+                                        : `At least ${MIN_QUOTES} quotes are required`
+                                }
+                                className="flex size-9 cursor-pointer
+                                    items-center justify-center rounded-lg
+                                    border border-admin-border text-admin-muted
+                                    transition-colors duration-200
+                                    enabled:hover:border-admin-danger/20
+                                    enabled:hover:bg-admin-rose
+                                    enabled:hover:text-admin-danger
+                                    disabled:cursor-not-allowed
+                                    disabled:opacity-35
+                                    focus-visible:outline-2
+                                    focus-visible:outline-offset-2
+                                    focus-visible:outline-admin-danger"
+                            >
+                                <Trash2 size={16} strokeWidth={1.7} />
                             </button>
                         </div>
                     </motion.li>
