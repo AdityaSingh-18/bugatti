@@ -25,4 +25,15 @@ export type BrandStoryFilterState = {
     status: BrandStoryStatus;
 };
 
+export type BrandStoryFields = {
+    title: string;
+    imageAlt: string;
+    buttonText: string;
+    buttonUrl: string;
+};
+
+export type BrandStoryEditorState = {
+    story: AdminBrandStory | null;
+};
+
 export const MAX_PUBLISHED_STORIES = 3;

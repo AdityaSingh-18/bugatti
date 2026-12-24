@@ -1,16 +1,26 @@
+import { useState } from "react";
+  
+import { BrandStoryCard } from "../../components/admin/brandStories/BrandStoryCard";
+import { BrandStoryFilters } from "../../components/admin/brandStories/BrandStoryFilters";
+import { BrandStoryForm } from "../../components/admin/brandStories/BrandStoryForm";
+
+import { useAdminBrandStories } from "../../hooks/useAdminBrandStories";
+import { 
+    type AdminBrandStory, 
+    type BrandStoryEditorState, 
+    MAX_PUBLISHED_STORIES 
+} from "../../types/brandStory";
+
 import {
     AlertCircle,
     BookOpen,
+    Plus,
     RefreshCw,
     SearchX,
 } from "lucide-react";
 
-import { BrandStoryCard } from "../../components/admin/brandStories/BrandStoryCard";
-import { BrandStoryFilters } from "../../components/admin/brandStories/BrandStoryFilters";
-
-import { useAdminBrandStories } from "../../hooks/useAdminBrandStories";
-import { MAX_PUBLISHED_STORIES } from "../../types/brandStory";
-
+import { notify } from "../../lib/toast";
+  
 // Loading skeleton
 const BrandStorySkeleton = () => {
     return (
@@ -81,6 +91,7 @@ const PublicationCapacity = ({
 export const BrandStories = () => {
     const {
         stories,
+        setStories,
         filteredStories,
         filters,
         setFilters,
@@ -90,6 +101,54 @@ export const BrandStories = () => {
         error,
         refetch,
     } = useAdminBrandStories();
+
+    const [editor, setEditor] = useState<BrandStoryEditorState | null>(null);
+
+    // Handle successful story creation and editing
+    const handleSave = (savedStory: AdminBrandStory) => {
+        const isEditing = Boolean(editor?.story);
+
+        setStories((previous) => {
+            if (isEditing) {
+                return previous.map(
+                    (story) => story.id === savedStory.id
+                        ? savedStory
+                        : story
+                );
+            }
+
+            const published = previous.filter(
+                (story) => story.isPublished
+            );
+
+            const drafts = previous.filter(
+                (story) => !story.isPublished
+            );
+
+            return [
+                ...published,
+                savedStory,
+                ...drafts,
+            ];
+        });
+
+        setEditor(null);
+
+        if (!isEditing) {
+            resetFilters();
+        }
+
+        notify.success(
+            isEditing
+                ? "Brand Story updated"
+                : "Brand Story created",
+            isEditing
+                ? `${savedStory.title} has been updated.`
+                : savedStory.isPublished
+                    ? `${savedStory.title} has been published.`
+                    : `${savedStory.title} has been saved as a draft.`
+        );
+    };
 
     const initialLoading = isLoading && stories.length === 0;
 
@@ -138,6 +197,26 @@ export const BrandStories = () => {
                                 : ""
                             }
                         />
+                    </button>
+
+                    <button
+                        type="button"
+                        disabled={isLoading || Boolean(error)}
+                        onClick={() => setEditor({
+                            story: null,
+                        })}
+                        className="inline-flex h-11 cursor-pointer items-center
+                            justify-center gap-2 rounded-xl bg-admin-primary
+                            px-5 text-sm font-medium text-white shadow-sm
+                            transition-all duration-200
+                            enabled:hover:bg-admin-primary-hover
+                            motion-safe:enabled:active:scale-[0.98]
+                            disabled:cursor-not-allowed disabled:opacity-50
+                            focus-visible:outline-2 focus-visible:outline-offset-2
+                            focus-visible:outline-admin-primary"
+                    >
+                        <Plus size={18} strokeWidth={1.8} />
+                        Add Story
                     </button>
                 </div>
             </header>
@@ -209,9 +288,21 @@ export const BrandStories = () => {
                         </h2>
 
                         <p className="mt-2 max-w-sm text-sm leading-6 text-admin-muted">
-                            Your story collection is empty. Published stories will appear in 
-                            the La Maison Bugatti section of your homepage.
+                            Your story collection is empty. Create your first story.
                         </p>
+
+                        <button
+                            type="button"
+                            onClick={() => setEditor({
+                                story: null,
+                            })}
+                            className="mt-6 inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-admin-primary
+                                px-5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:bg-admin-primary-hover
+                                motion-safe:active:scale-[0.98]"
+                        >
+                            <Plus size={17} strokeWidth={1.8} />
+                            Create first story
+                        </button>
                     </div>
                 ) : filteredStories.length === 0 ? (
                     /* No search results */
@@ -249,6 +340,9 @@ export const BrandStories = () => {
                                     key={`${story.id}-${story.imageId}`}
                                     story={story}
                                     index={index}
+                                    onEdit={(selectedStory) => setEditor({
+                                        story: selectedStory,
+                                    })}
                                 />
                             ))}
                         </div>
@@ -278,6 +372,16 @@ export const BrandStories = () => {
                     </>
                 )}
             </section>
+
+            {/* Brand Story editor */}
+            {editor && (
+                <BrandStoryForm
+                    story={editor.story}
+                    firstStory={counts.published === 0}
+                    onSave={handleSave}
+                    onCancel={() => setEditor(null)}
+                />
+            )}
         </div>
     );
 };

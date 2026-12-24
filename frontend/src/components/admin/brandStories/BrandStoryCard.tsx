@@ -4,6 +4,8 @@ import {
     ArrowUpRight,
     ImageOff,
     Link2,
+    Pencil,
+    RefreshCw,
 } from "lucide-react";
 
 import {
@@ -18,11 +20,13 @@ import type {
 type Props = {
     story: AdminBrandStory;
     index: number;
+    onEdit: (story: AdminBrandStory) => void;
 };
 
 export const BrandStoryCard = ({
     story,
     index,
+    onEdit,
 }: Props) => {
     const reduceMotion = useReducedMotion();
 
@@ -49,9 +53,7 @@ export const BrandStoryCard = ({
             {/* Image preview */}
             <div className="relative aspect-video overflow-hidden rounded-t-2xl bg-admin-sidebar">
                 {imageState === "loading" && (
-                    <div className="absolute inset-0 bg-admin-sidebar
-                        motion-safe:animate-pulse"
-                    />
+                    <div className="absolute inset-0 bg-admin-sidebar motion-safe:animate-pulse" />
                 )}
 
                 {imageState === "error" ? (
@@ -61,6 +63,17 @@ export const BrandStoryCard = ({
                         <span className="text-xs">
                             Image unavailable
                         </span>
+
+                        <button
+                            type="button"
+                            onClick={() => setImageState("loading")}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-admin-card 
+                                px-3 py-1.5 text-xs font-medium text-admin-primary transition-colors
+                                hover:bg-admin-primary-light"
+                        >
+                            <RefreshCw size={13} strokeWidth={1.8} />
+                            Retry
+                        </button>
                     </div>
                 ) : (
                     <img
@@ -97,8 +110,7 @@ export const BrandStoryCard = ({
                 {story.isPublished && story.displayOrder !== null && (
                     <span
                         aria-label={`Display position ${story.displayOrder}`}
-                        className="absolute top-3.5 right-3.5 rounded-lg
-                            bg-black/45 px-2.5 py-1.5 text-xs font-medium
+                        className="absolute top-3.5 right-3.5 rounded-lg bg-black/45 px-2.5 py-1.5 text-xs font-medium
                             text-white tabular-nums backdrop-blur-md"
                     >
                         #{String(story.displayOrder).padStart(2, "0")}
@@ -122,9 +134,9 @@ export const BrandStoryCard = ({
                     {story.imageAlt}
                 </p>
 
-                {/* Button and destination */}
+                {/* Button and actions */}
                 <div className="mt-auto pt-5">
-                    <div className="flex items-center justify-between gap-3 border-t border-admin-border pt-4">
+                    <div className="flex min-w-0 items-center justify-between gap-3 border-t border-admin-border pt-4">
                         <div className="flex min-w-0 items-center gap-2">
                             <ArrowUpRight
                                 size={16}
@@ -135,20 +147,39 @@ export const BrandStoryCard = ({
                             <span className="truncate text-[13px] font-medium text-admin-primary">
                                 {story.buttonText}
                             </span>
+
+                            <span
+                                title={story.buttonUrl ?? "No destination configured"}
+                                className={`hidden shrink-0 items-center gap-1.5
+                                    rounded-lg px-2 py-1.5 text-[11px] font-medium sm:inline-flex
+                                    ${story.buttonUrl
+                                        ? "bg-admin-primary-light text-admin-primary"
+                                        : "bg-admin-sidebar text-admin-muted"
+                                    }`}
+                            >
+                                <Link2 size={13} strokeWidth={1.8} />
+
+                                {story.buttonUrl ? "Linked" : "No link"}
+                            </span>
                         </div>
 
-                        <span
-                            title={story.buttonUrl ?? "No destination configured"}
-                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5
-                                text-[11px] font-medium
-                                ${story.buttonUrl
-                                    ? "bg-admin-primary-light text-admin-primary"
-                                    : "bg-admin-sidebar text-admin-muted"
-                                }`}
-                        >
-                            <Link2 size={13} strokeWidth={1.8} />
-                            {story.buttonUrl ? "Linked" : "No link"}
-                        </span>
+                        {/* Edit action */}
+                        <div className="flex shrink-0 items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => onEdit(story)}
+                                aria-label={`Edit ${story.title}`}
+                                title="Edit story"
+                                className="flex size-9 cursor-pointer items-center
+                                    justify-center rounded-lg border border-admin-border
+                                    text-admin-muted transition-colors duration-200
+                                    hover:bg-admin-primary-light hover:text-admin-primary
+                                    focus-visible:outline-2 focus-visible:outline-offset-2
+                                    focus-visible:outline-admin-primary"
+                            >
+                                <Pencil size={16} strokeWidth={1.7} />
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
