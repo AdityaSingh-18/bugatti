@@ -1,0 +1,29 @@
+export type LivePost = {
+    id: number;
+    image: string;
+    imageAlt: string;
+    likeCount: number;
+    commentCount: number;
+    displayOrder: number | null;
+};
+
+export type AdminLivePost = LivePost & {
+    imageId: number;
+    isPublished: boolean;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type LivePostStatus =
+    | "all"
+    | "published"
+    | "draft";
+
+export type LivePostFilterState = {
+    search: string;
+    status: LivePostStatus;
+};
+
+export const MIN_PUBLISHED_POSTS = 1;
+
+export const MAX_IMAGE_ALT_LENGTH = 255;

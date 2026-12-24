@@ -9,6 +9,7 @@ import { Banners } from "./pages/admin/Banners";
 import { BrandStories } from "./pages/admin/BrandStories";
 import { Quotes } from "./pages/admin/Quotes";
 import { Cars } from "./pages/admin/Cars";
+import { LivePosts } from "./pages/admin/LivePosts";
 
 import { adminNavigation } from "./data/adminNavigation";
 
@@ -18,6 +19,7 @@ const implementedRoutes = [
     "/admin/brand-stories",
     "/admin/quotes",
     "/admin/cars",
+    "/admin/posts",
 ];
 
 export const App = () => {
@@ -34,6 +36,7 @@ export const App = () => {
                     <Route path="brand-stories" element={<BrandStories />} />
                     <Route path="quotes" element={<Quotes />} />
                     <Route path="cars" element={<Cars />} />
+                    <Route path="posts" element={<LivePosts />} />
 
                     {adminNavigation
                         .flatMap((group) => group.items)

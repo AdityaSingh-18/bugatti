@@ -1,0 +1,253 @@
+import {
+    AlertCircle,
+    Images,
+    RefreshCw,
+    SearchX,
+} from "lucide-react";
+
+import { LivePostCard } from "../../components/admin/livePosts/LivePostCard";
+import { LivePostFilters } from "../../components/admin/livePosts/LivePostFilters";
+
+import { useAdminLivePosts } from "../../hooks/useAdminLivePosts";
+
+// Gallery layout
+const galleryClass = `grid grid-cols-1 gap-5 p-4 @xl:px-6 @xl:py-6 @[38rem]:grid-cols-2 @[62rem]:grid-cols-3`;
+
+// Loading skeleton
+const LivePostSkeleton = () => {
+    return (
+        <div className="overflow-hidden rounded-2xl border border-admin-border bg-admin-card">
+            <div className="m-2.5 mb-0 aspect-[4/3] rounded-xl bg-admin-sidebar motion-safe:animate-pulse"/>
+
+            <div className="space-y-5 p-5">
+                <div className="h-4 w-3/4 rounded-lg bg-admin-sidebar motion-safe:animate-pulse"/>
+
+                <div className="flex items-center gap-6 border-t border-admin-border pt-4">
+                    {Array.from({ length: 2 }, (_, index) => (
+                        <div
+                            key={index}
+                            className="flex items-center gap-2 motion-safe:animate-pulse"
+                        >
+                            <div className="size-8 rounded-lg bg-admin-sidebar" />
+
+                            <div className="space-y-1.5">
+                                <div className="h-3 w-10 rounded bg-admin-sidebar" />
+                                <div className="h-2 w-14 rounded bg-admin-sidebar" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export const LivePosts = () => {
+    const {
+        posts,
+        filteredPosts,
+        filters,
+        setFilters,
+        resetFilters,
+        counts,
+        isLoading,
+        error,
+        refetch,
+    } = useAdminLivePosts();
+
+    const initialLoading = isLoading && posts.length === 0;
+
+    return (
+        <div className="@container px-4 py-4 sm:px-6 md:px-8">
+            {/* Page header */}
+            <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-semibold tracking-tight text-admin-text sm:text-3xl">
+                        Live Posts
+                    </h1>
+
+                    <p className="mt-2 text-sm text-admin-muted">
+                        Manage the images and engagement displayed in Bugatti Live.
+                    </p>
+                </div>
+
+                {/* Page actions */}
+                <div className="flex flex-wrap items-center gap-3">
+                    <button
+                        type="button"
+                        onClick={refetch}
+                        disabled={isLoading}
+                        aria-label="Refresh posts"
+                        title="Refresh posts"
+                        className="flex size-11 cursor-pointer items-center
+                            justify-center rounded-xl border
+                            border-admin-border bg-admin-card
+                            text-admin-muted shadow-sm
+                            transition-all duration-200
+                            enabled:hover:border-admin-primary/30
+                            enabled:hover:bg-admin-primary-light
+                            enabled:hover:text-admin-primary
+                            disabled:cursor-wait disabled:opacity-60"
+                    >
+                        <RefreshCw
+                            size={18}
+                            strokeWidth={1.7}
+                            className={isLoading
+                                ? "motion-safe:animate-spin"
+                                : ""
+                            }
+                        />
+                    </button>
+                </div>
+            </header>
+
+            {/* Post collection */}
+            <section
+                aria-label="Live Posts collection"
+                aria-busy={isLoading}
+                className="overflow-hidden rounded-2xl border border-admin-border bg-admin-card shadow-admin-card"
+            >
+                {/* Filters */}
+                {!initialLoading && !error && posts.length > 0 && (
+                    <LivePostFilters
+                        filters={filters}
+                        counts={counts}
+                        onChange={setFilters}
+                    />
+                )}
+
+                {initialLoading ? (
+                    <>
+                        <span className="sr-only" role="status">
+                            Loading Live Posts
+                        </span>
+
+                        <div
+                            aria-hidden="true"
+                            className={galleryClass}
+                        >
+                            {Array.from({ length: 6 }, (_, index) => (
+                                <LivePostSkeleton key={index} />
+                            ))}
+                        </div>
+                    </>
+                ) : error ? (
+                    /* Error state */
+                    <div
+                        role="alert"
+                        className="flex min-h-96 flex-col items-center justify-center px-6 py-16 text-center"
+                    >
+                        <div className="flex size-16 items-center justify-center rounded-2xl bg-admin-rose text-admin-danger">
+                            <AlertCircle size={28} strokeWidth={1.6} />
+                        </div>
+
+                        <h2 className="mt-5 text-xl font-semibold tracking-tight text-admin-text">
+                            Unable to load posts
+                        </h2>
+
+                        <p className="mt-2 max-w-sm text-sm leading-6 text-admin-muted">
+                            {error}
+                        </p>
+
+                        <button
+                            type="button"
+                            onClick={refetch}
+                            className="mt-6 inline-flex h-11 cursor-pointer items-center
+                                justify-center gap-2 rounded-xl bg-admin-primary px-5 text-sm
+                                font-medium text-white transition-colors duration-200 hover:bg-admin-primary-hover"
+                        >
+                            <RefreshCw size={16} strokeWidth={1.8} />
+                            Try again
+                        </button>
+                    </div>
+                ) : posts.length === 0 ? (
+                    /* Empty collection */
+                    <div className="flex min-h-96 flex-col items-center justify-center px-6 py-16 text-center">
+                        <div className="flex size-16 items-center justify-center rounded-2xl bg-admin-lavender text-[#70618F]">
+                            <Images size={28} strokeWidth={1.5} />
+                        </div>
+
+                        <h2 className="mt-5 text-xl font-semibold tracking-tight text-admin-text">
+                            No posts yet
+                        </h2>
+
+                        <p className="mt-2 max-w-sm text-sm leading-6 text-admin-muted">
+                            Your Bugatti Live collection is empty.
+                            New posts will appear here once created.
+                        </p>
+                    </div>
+                ) : filteredPosts.length === 0 ? (
+                    /* No search results */
+                    <div className="flex min-h-80 flex-col items-center justify-center px-6 py-16 text-center">
+                        <div className="flex size-14 items-center justify-center rounded-2xl bg-admin-sidebar text-admin-muted">
+                            <SearchX size={25} strokeWidth={1.6} />
+                        </div>
+
+                        <h2 className="mt-5 text-lg font-semibold tracking-tight text-admin-text">
+                            No matching posts
+                        </h2>
+
+                        <p className="mt-2 text-sm text-admin-muted">
+                            Try a different search or change your filters.
+                        </p>
+
+                        <button
+                            type="button"
+                            onClick={resetFilters}
+                            className="mt-5 h-10 cursor-pointer rounded-xl border border-admin-border
+                                px-4 text-sm font-medium text-admin-primary transition-colors
+                                hover:bg-admin-primary-light"
+                        >
+                            Clear filters
+                        </button>
+                    </div>
+                ) : (
+                    <>
+                        {/* Post gallery */}
+                        <div className={galleryClass}>
+                            {filteredPosts.map((post, index) => (
+                                <LivePostCard
+                                    key={post.id}
+                                    post={post}
+                                    index={index}
+                                />
+                            ))}
+                        </div>
+
+                        {/* Collection footer */}
+                        <footer className="flex flex-wrap items-center justify-between gap-3 border-t
+                            border-admin-border px-4 py-4 @xl:px-6"
+                        >
+                            <p
+                                aria-live="polite"
+                                className="text-[13px] text-admin-muted"
+                            >
+                                Showing{" "}
+                                <span className="font-medium text-admin-text">
+                                    {filteredPosts.length}
+                                </span>
+                                {" "}of{" "}
+                                <span className="font-medium text-admin-text">
+                                    {posts.length}
+                                </span>
+                                {" "}posts
+                            </p>
+
+                            <div className="flex items-center gap-4">
+                                <span className="inline-flex items-center gap-1.5 text-xs text-admin-muted">
+                                    <span className="size-1.5 rounded-full bg-admin-success"/>
+                                    {counts.published} Published
+                                </span>
+
+                                <span className="inline-flex items-center gap-1.5 text-xs text-admin-muted">
+                                    <span className="size-1.5 rounded-full bg-admin-muted/50" />
+                                    {counts.draft} Drafts
+                                </span>
+                            </div>
+                        </footer>
+                    </>
+                )}
+            </section>
+        </div>
+    );
+};
