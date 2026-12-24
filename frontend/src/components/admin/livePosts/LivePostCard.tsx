@@ -1,10 +1,14 @@
 import { useState } from "react";
 
 import {
+    Copy,
+    Eye,
+    EyeOff,
     Heart,
     ImageOff,
     MessageCircle,
     Pencil,
+    Trash2,
 } from "lucide-react";
 
 import {
@@ -14,26 +18,35 @@ import {
 
 import { formatEngagement } from "../../../lib/formatEngagement";
 
-import type { AdminLivePost } from "../../../types/livePost";
+import {
+    MIN_PUBLISHED_POSTS,
+    type AdminLivePost,
+    type LivePostAction,
+} from "../../../types/livePost";
 
 type Props = {
     post: AdminLivePost;
     index: number;
     disabled: boolean;
+    publishedCount: number;
     onEdit: (post: AdminLivePost) => void;
+    onAction: (action: LivePostAction, post: AdminLivePost) => void;
 };
 
 export const LivePostCard = ({
     post,
     index,
     disabled,
+    publishedCount,
     onEdit,
+    onAction,
 }: Props) => {
     const reduceMotion = useReducedMotion();
 
     const [failedImage, setFailedImage] = useState<string | null>(null);
 
     const imageFailed = failedImage === post.image;
+    const isProtected = post.isPublished && publishedCount <= MIN_PUBLISHED_POSTS;
 
     return (
         <motion.article
@@ -209,6 +222,79 @@ export const LivePostCard = ({
                             </span>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            {/* Post management */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-admin-border bg-admin-bg/40
+                px-4 py-3.5"
+            >
+                {/* Publish or unpublish */}
+                <button
+                    type="button"
+                    disabled={disabled || isProtected}
+                    onClick={() => onAction(
+                        post.isPublished ? "unpublish" : "publish",
+                        post
+                    )}
+                    title={
+                        isProtected
+                            ? "At least one published post is required"
+                            : post.isPublished
+                                ? "Unpublish post"
+                                : "Publish post"
+                    }
+                    className={`inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg
+                        border px-3 text-xs font-medium transition-colors duration-200
+                        disabled:cursor-not-allowed disabled:opacity-40
+                        ${post.isPublished
+                            ? "border-admin-border bg-admin-card text-admin-muted enabled:hover:bg-admin-peach enabled:hover:text-[#92633D]"
+                            : "border-admin-primary/15 bg-admin-primary-light text-admin-primary enabled:hover:bg-admin-primary enabled:hover:text-white"
+                        }`}
+                >
+                    {post.isPublished ? (
+                        <EyeOff size={15} strokeWidth={1.7} />
+                    ) : (
+                        <Eye size={15} strokeWidth={1.7} />
+                    )}
+
+                    {post.isPublished ? "Unpublish" : "Publish"}
+                </button>
+
+                {/* Secondary actions */}
+                <div className="flex items-center gap-2">
+                    {/* Duplicate */}
+                    <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => onAction("duplicate", post)}
+                        aria-label={`Duplicate ${post.imageAlt}`}
+                        title="Duplicate post"
+                        className="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-admin-border
+                            bg-admin-card text-admin-muted transition-colors duration-200 enabled:hover:bg-admin-lavender 
+                            enabled:hover:text-[#70618F] disabled:cursor-wait disabled:opacity-50"
+                    >
+                        <Copy size={16} strokeWidth={1.7} />
+                    </button>
+
+                    {/* Delete */}
+                    <button
+                        type="button"
+                        disabled={disabled || isProtected}
+                        onClick={() => onAction("delete", post)}
+                        aria-label={`Delete ${post.imageAlt}`}
+                        title={
+                            isProtected
+                                ? "At least one published post is required"
+                                : "Delete post"
+                        }
+                        className="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-admin-border
+                            bg-admin-card text-admin-muted transition-colors duration-200
+                            enabled:hover:border-admin-danger/20 enabled:hover:bg-admin-rose
+                            enabled:hover:text-admin-danger disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                        <Trash2 size={16} strokeWidth={1.7} />
+                    </button>
                 </div>
             </div>
         </motion.article>

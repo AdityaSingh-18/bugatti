@@ -34,6 +34,17 @@ export type LivePostEditorState = {
     post: AdminLivePost | null;
 };
 
+export type LivePostAction =
+    | "publish"
+    | "unpublish"
+    | "duplicate"
+    | "delete";
+
+export type LivePostActionState = {
+    action: LivePostAction;
+    post: AdminLivePost;
+};
+
 export const MAX_ENGAGEMENT_COUNT = 2147483647;
 
 export const MIN_PUBLISHED_POSTS = 1;

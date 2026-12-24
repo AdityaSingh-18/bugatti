@@ -85,3 +85,78 @@ export const saveAdminLivePost = async (
 
     return response.data;
 };
+
+// Delete Live Post
+export const deleteAdminLivePost = async (
+    id: number
+): Promise<AdminLivePost[]> => {
+    const response = await api<AdminLivePost[]>(
+        `/admin/posts/${id}`,
+        {
+            method: "DELETE",
+        }
+    );
+
+    return response.data;
+};
+
+// Duplicate Live Post
+export const duplicateAdminLivePost = async (
+    id: number
+): Promise<AdminLivePost[]> => {
+    const response = await api<AdminLivePost[]>(
+        `/admin/posts/${id}/duplicate`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({}),
+        }
+    );
+
+    return response.data;
+};
+
+// Update Live Post publication status
+export const updateAdminLivePostPublication = async (
+    id: number,
+    isPublished: boolean
+): Promise<AdminLivePost[]> => {
+    const response = await api<AdminLivePost[]>(
+        `/admin/posts/${id}/publish`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                isPublished,
+            }),
+        }
+    );
+
+    return response.data;
+};
+
+// Reorder published Live Posts
+export const reorderAdminLivePosts = async (
+    postIds: number[],
+    previousIds: number[]
+): Promise<AdminLivePost[]> => {
+    const response = await api<AdminLivePost[]>(
+        "/admin/posts/reorder",
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                postIds,
+                previousIds,
+            }),
+        }
+    );
+
+    return response.data;
+};

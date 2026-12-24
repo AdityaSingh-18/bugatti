@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import {
     AlertCircle,
+    ArrowUpDown,
     Images,
     Plus,
     RefreshCw,
@@ -11,12 +12,15 @@ import {
 import { LivePostCard } from "../../components/admin/livePosts/LivePostCard";
 import { LivePostFilters } from "../../components/admin/livePosts/LivePostFilters";
 import { LivePostForm } from "../../components/admin/livePosts/LivePostForm";
+import { LivePostActionDialog } from "../../components/admin/livePosts/LivePostActionDialog";
+import { ReorderLivePostsDialog } from "../../components/admin/livePosts/ReorderLivePostsDialog";
 
 import { useAdminLivePosts } from "../../hooks/useAdminLivePosts";
 
 import type {
-  AdminLivePost,
-  LivePostEditorState,
+    AdminLivePost,
+    LivePostActionState,
+    LivePostEditorState,
 } from "../../types/livePost";
 
 import { notify } from "../../lib/toast";
@@ -68,6 +72,8 @@ export const LivePosts = () => {
     } = useAdminLivePosts();
 
     const [editor, setEditor] = useState<LivePostEditorState | null>(null);
+    const [actionState, setActionState] = useState<LivePostActionState | null>(null);
+    const [isReordering, setIsReordering] = useState(false);
 
     // Handle successful post creation and editing
     const handleSave = (savedPost: AdminLivePost) => {
@@ -117,6 +123,56 @@ export const LivePosts = () => {
         );
     };
 
+    // Handle successful post management actions
+    const handleActionSuccess = (updatedPosts: AdminLivePost[]) => {
+        if (!actionState)  return;
+
+        const { action } = actionState;
+
+        setPosts(updatedPosts);
+        setActionState(null);
+
+        if (action === "duplicate") {
+            resetFilters();
+        }
+
+        const messages = {
+            publish: {
+                title: "Post published",
+                description: "Your post has been added to Bugatti Live.",
+            },
+            unpublish: {
+                title: "Post unpublished",
+                description: "The post has been moved to drafts.",
+            },
+            duplicate: {
+                title: "Post duplicated",
+                description: "A new draft has been created.",
+            },
+            delete: {
+                title: "Post deleted",
+                description: "The post has been removed from your collection.",
+            },
+        };
+
+        notify.success(
+            messages[action].title,
+            messages[action].description
+        );
+    };
+
+    // Handle successful reordering
+    const handleReorderSuccess = (updatedPosts: AdminLivePost[]) => {
+        setPosts(updatedPosts);
+
+        setIsReordering(false);
+
+        notify.success(
+            "Post order updated",
+            "The new homepage sequence has been saved."
+        );
+    };
+
     const initialLoading = isLoading && posts.length === 0;
 
     return (
@@ -160,6 +216,28 @@ export const LivePosts = () => {
                             }
                         />
                     </button>
+
+                    {/* Reorder posts */}
+                    {counts.published > 1 && (
+                        <button
+                            type="button"
+                            disabled={isLoading || Boolean(error)}
+                            onClick={() => setIsReordering(true)}
+                            className="inline-flex h-11 cursor-pointer
+                                items-center justify-center gap-2 rounded-xl
+                                border border-admin-border bg-admin-card
+                                px-4 text-sm font-medium text-admin-text
+                                shadow-sm transition-all duration-200
+                                enabled:hover:border-admin-primary/30
+                                enabled:hover:bg-admin-sidebar
+                                enabled:hover:text-admin-primary
+                                motion-safe:enabled:active:scale-[0.98]
+                                disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <ArrowUpDown size={17} strokeWidth={1.7} />
+                            Reorder
+                        </button>
+                    )}
 
                     {/* Add post */}
                     <button
@@ -304,7 +382,12 @@ export const LivePosts = () => {
                                     post={post}
                                     index={index}
                                     disabled={isLoading}
+                                    publishedCount={counts.published}
                                     onEdit={(post) => setEditor({
+                                        post,
+                                    })}
+                                    onAction={(action, post) => setActionState({
+                                        action,
                                         post,
                                     })}
                                 />
@@ -353,6 +436,26 @@ export const LivePosts = () => {
                     isFirstPost={counts.published === 0}
                     onSave={handleSave}
                     onCancel={() => setEditor(null)}
+                />
+            )}
+
+            {/* Post action confirmation */}
+            {actionState && (
+                <LivePostActionDialog
+                    post={actionState.post}
+                    action={actionState.action}
+                    publishedCount={counts.published}
+                    onSuccess={handleActionSuccess}
+                    onCancel={() => setActionState(null)}
+                />
+            )}
+
+            {/* Reorder published posts */}
+            {isReordering && (
+                <ReorderLivePostsDialog
+                    posts={posts}
+                    onSuccess={handleReorderSuccess}
+                    onCancel={() => setIsReordering(false)}
                 />
             )}
         </div>
