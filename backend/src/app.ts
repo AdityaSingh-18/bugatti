@@ -6,6 +6,9 @@ import { adminBannersRoutes } from "./routes/admin/banners.routes.js";
 import { publicBrandStoriesRoutes } from "./routes/public/brandStories.routes.js";
 import { adminBrandStoriesRoutes } from "./routes/admin/brandStories.routes.js";
 
+import { publicQuotesRoutes } from "./routes/public/quotes.routes.js";
+import { adminQuotesRoutes } from "./routes/admin/quotes.routes.js";
+
 import { publicCarsRoutes } from "./routes/public/cars.routes.ts";
 import { adminCarsRoutes } from "./routes/admin/cars.routes.ts";
 
@@ -39,6 +42,10 @@ export const buildApp = () => {
         prefix: "/api/public/brand-stories",
     });
 
+    app.register(publicQuotesRoutes, {
+        prefix: "/api/public/quotes",
+    });
+
     app.register(publicCarsRoutes, {
         prefix: "/api/public/cars",
     });
@@ -58,6 +65,10 @@ export const buildApp = () => {
 
         app.register(adminBrandStoriesRoutes, {
             prefix: "/api/admin/brand-stories",
+        });
+
+        app.register(adminQuotesRoutes, {
+            prefix: "/api/admin/quotes",
         });
 
         app.register(adminCarsRoutes, {
