@@ -7,11 +7,11 @@ import {
 
 import { adminNavigation } from "./adminNavigation";
 
-import { laMaisonData } from "./laMaisonData";
 import { postData } from "./postData";
 import { quotesData } from "./quotesData";
 
 export const getDashboardStats = (
+    brandStoryCount: number | string,
     carCount: number | string
 ) => [
     {
@@ -26,7 +26,7 @@ export const getDashboardStats = (
     {
         id: 2,
         title: "Brand Stories",
-        value: laMaisonData.length,
+        value: brandStoryCount,
         icon: BookOpen,
         path: "/admin/brand-stories",
         iconBg: "bg-admin-peach",

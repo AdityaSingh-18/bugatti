@@ -1,12 +1,18 @@
 import { StatCard } from "../../components/admin/StatCard";
 import { ContentOverview } from "../../components/admin/ContentOverview";
 import { CarPreview } from "../../components/admin/CarPreview";
-
 import { getDashboardStats } from "../../data/dashboardData";
 
+import { useAdminBrandStories } from "../../hooks/useAdminBrandStories";
 import { useCars } from "../../hooks/useCars";
 
 export const Dashboard = () => {
+    const {
+        counts: storyCounts,
+        isLoading: storiesLoading,
+        error: storiesError,
+    } = useAdminBrandStories();
+
     const {
         cars,
         isLoading,
@@ -15,7 +21,8 @@ export const Dashboard = () => {
     } = useCars("admin");
 
     const dashboardStats = getDashboardStats(
-        isLoading || error ? "—" : cars.length
+        isLoading || error ? "—" : cars.length,
+        storiesLoading || storiesError ? "—" : storyCounts.all
     );
 
     return (

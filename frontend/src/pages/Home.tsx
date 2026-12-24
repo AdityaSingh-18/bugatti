@@ -1,6 +1,6 @@
 import { HeroSection } from "../components/public/home/HeroSection";
 import { FeatureSection } from "../components/public/home/FeatureSection";
-import { LaMaisonSection } from "../components/public/home/LaMaisonSection";
+import { BrandStorySection } from "../components/public/home/BrandStorySection";
 import { QuotesSection } from "../components/public/home/QuotesSection";
 import { CarsSection } from "../components/public/home/CarsSection";
 import { SurMesureSection } from "../components/public/home/SurMesureSection";
@@ -79,7 +79,7 @@ export const Home = () => {
                 ))
             )}
 
-            <LaMaisonSection />
+            <BrandStorySection />
             <QuotesSection />
             <CarsSection />
             <SurMesureSection />

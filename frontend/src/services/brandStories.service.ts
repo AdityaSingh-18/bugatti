@@ -1,10 +1,48 @@
 import { api } from "../lib/api";
 import { uploadMedia } from "./media.service";
 
-import type {
-    AdminBrandStory,
-    BrandStoryFields,
+import {
+    MAX_PUBLISHED_STORIES,
+    type BrandStory,
+    type AdminBrandStory,
+    type BrandStoryFields,
 } from "../types/brandStory";
+
+// Get published Brand Stories
+export const getPublicBrandStories = async (
+    signal?: AbortSignal
+): Promise<BrandStory[]> => {
+    const response = await api<BrandStory[]>(
+        "/public/brand-stories",
+        {
+            method: "GET",
+            signal,
+        }
+    );
+
+    if (
+        !Array.isArray(response.data) ||
+        response.data.length > MAX_PUBLISHED_STORIES ||
+        response.data.some(
+            (story) =>
+                !story ||
+                !Number.isInteger(story.id) ||
+                typeof story.title !== "string" ||
+                typeof story.image !== "string" ||
+                typeof story.imageAlt !== "string" ||
+                typeof story.buttonText !== "string" ||
+                (
+                    story.buttonUrl !== null &&
+                    typeof story.buttonUrl !== "string"
+                ) ||
+                !Number.isInteger(story.displayOrder)
+        )
+    ) {
+        throw new Error("Invalid public Brand Stories response.");
+    }
+
+    return response.data;
+};
 
 // Get all Brand Stories
 export const getAdminBrandStories = async (
