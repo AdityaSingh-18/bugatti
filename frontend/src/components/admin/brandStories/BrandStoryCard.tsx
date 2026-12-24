@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { BrandStoryActionsMenu } from "./BrandStoryActionsMenu";
+
 import {
     ArrowUpRight,
     ImageOff,
@@ -20,13 +22,23 @@ import type {
 type Props = {
     story: AdminBrandStory;
     index: number;
+    publishedCount: number;
+    disabled: boolean;
     onEdit: (story: AdminBrandStory) => void;
+    onToggle: () => void;
+    onDuplicate: () => void;
+    onDelete: () => void;
 };
 
 export const BrandStoryCard = ({
     story,
     index,
+    publishedCount,
+    disabled,
     onEdit,
+    onToggle,
+    onDuplicate,
+    onDelete,
 }: Props) => {
     const reduceMotion = useReducedMotion();
 
@@ -163,22 +175,34 @@ export const BrandStoryCard = ({
                             </span>
                         </div>
 
-                        {/* Edit action */}
+                        {/* Management actions */}
                         <div className="flex shrink-0 items-center gap-2">
                             <button
                                 type="button"
+                                disabled={disabled}
                                 onClick={() => onEdit(story)}
                                 aria-label={`Edit ${story.title}`}
                                 title="Edit story"
                                 className="flex size-9 cursor-pointer items-center
                                     justify-center rounded-lg border border-admin-border
                                     text-admin-muted transition-colors duration-200
-                                    hover:bg-admin-primary-light hover:text-admin-primary
+                                    enabled:hover:bg-admin-primary-light
+                                    enabled:hover:text-admin-primary
+                                    disabled:cursor-wait disabled:opacity-50
                                     focus-visible:outline-2 focus-visible:outline-offset-2
                                     focus-visible:outline-admin-primary"
                             >
                                 <Pencil size={16} strokeWidth={1.7} />
                             </button>
+
+                            <BrandStoryActionsMenu
+                                story={story}
+                                publishedCount={publishedCount}
+                                disabled={disabled}
+                                onToggle={onToggle}
+                                onDuplicate={onDuplicate}
+                                onDelete={onDelete}
+                            />
                         </div>
                     </div>
                 </div>

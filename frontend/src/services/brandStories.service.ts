@@ -73,3 +73,90 @@ export const saveAdminBrandStory = async (
 
     return response.data;
 };
+
+export type StoryAction =
+    | {
+        kind: "publish";
+        story: AdminBrandStory;
+    }
+    | {
+        kind: "duplicate";
+        story: AdminBrandStory;
+    }
+    | {
+        kind: "delete";
+        story: AdminBrandStory;
+    }
+    | {
+        kind: "reorder";
+        storyIds: number[];
+        previousIds: number[];
+    };
+
+// Execute Brand Story management actions
+export const runStoryAction = async (
+    action: StoryAction
+) => {
+    const base = "/admin/brand-stories";
+
+    const headers = {
+        "Content-Type": "application/json",
+    };
+
+    switch (action.kind) {
+        // Publish or unpublish
+        case "publish":
+            return api<{
+                story: AdminBrandStory;
+                publishedIds: number[];
+            }>(
+                `${base}/${action.story.id}/publish`,
+                {
+                    method: "PATCH",
+                    headers,
+                    body: JSON.stringify({
+                        isPublished: !action.story.isPublished,
+                    }),
+                }
+            );
+
+        // Duplicate story
+        case "duplicate":
+            return api<AdminBrandStory>(
+                `${base}/${action.story.id}/duplicate`,
+                {
+                    method: "POST",
+                    headers,
+                    body: "{}",
+                }
+            );
+
+        // Delete story
+        case "delete":
+            return api<{
+                id: number;
+                publishedIds: number[];
+            }>(
+                `${base}/${action.story.id}`,
+                {
+                    method: "DELETE",
+                }
+            );
+
+        // Reorder published stories
+        case "reorder":
+            return api<{
+                publishedIds: number[];
+            }>(
+                `${base}/reorder`,
+                {
+                    method: "PATCH",
+                    headers,
+                    body: JSON.stringify({
+                        storyIds: action.storyIds,
+                        previousIds: action.previousIds,
+                    }),
+                }
+            );
+    }
+};

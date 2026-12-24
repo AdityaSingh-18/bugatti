@@ -3,8 +3,10 @@ import { useState } from "react";
 import { BrandStoryCard } from "../../components/admin/brandStories/BrandStoryCard";
 import { BrandStoryFilters } from "../../components/admin/brandStories/BrandStoryFilters";
 import { BrandStoryForm } from "../../components/admin/brandStories/BrandStoryForm";
+import { BrandStoryActionDialog } from "../../components/admin/brandStories/BrandStoryActionDialog";
 
 import { useAdminBrandStories } from "../../hooks/useAdminBrandStories";
+import { useBrandStoryActions } from "../../hooks/useBrandStoryActions";
 import { 
     type AdminBrandStory, 
     type BrandStoryEditorState, 
@@ -13,7 +15,9 @@ import {
 
 import {
     AlertCircle,
+    ArrowDownUp,
     BookOpen,
+    LoaderCircle,
     Plus,
     RefreshCw,
     SearchX,
@@ -102,6 +106,11 @@ export const BrandStories = () => {
         refetch,
     } = useAdminBrandStories();
 
+    const actions = useBrandStoryActions(
+        refetch,
+        resetFilters
+    );
+
     const [editor, setEditor] = useState<BrandStoryEditorState | null>(null);
 
     // Handle successful story creation and editing
@@ -140,8 +149,8 @@ export const BrandStories = () => {
 
         notify.success(
             isEditing
-                ? "Brand Story updated"
-                : "Brand Story created",
+            ? "Brand Story updated"
+            : "Brand Story created",
             isEditing
                 ? `${savedStory.title} has been updated.`
                 : savedStory.isPublished
@@ -151,6 +160,7 @@ export const BrandStories = () => {
     };
 
     const initialLoading = isLoading && stories.length === 0;
+    const isBusy = isLoading || actions.busy;
 
     return (
         <div className="@container px-4 py-4 sm:px-6 md:px-8">
@@ -167,14 +177,30 @@ export const BrandStories = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
+                    {/* Publication capacity */}
                     {!initialLoading && !error && (
                         <PublicationCapacity published={counts.published} />
                     )}
 
+                    {/* Updating indicator */}
+                    {actions.busy && (
+                        <span
+                            role="status"
+                            className="flex items-center gap-2 text-xs text-admin-muted"
+                        >
+                            <LoaderCircle
+                                size={15}
+                                className="motion-safe:animate-spin"
+                            />
+                            Updating...
+                        </span>
+                    )}
+
+                    {/* Refresh */}
                     <button
                         type="button"
                         onClick={refetch}
-                        disabled={isLoading}
+                        disabled={isBusy}
                         title="Refresh stories"
                         aria-label="Refresh stories"
                         className="flex size-11 cursor-pointer items-center
@@ -185,8 +211,7 @@ export const BrandStories = () => {
                             enabled:hover:bg-admin-primary-light
                             enabled:hover:text-admin-primary
                             disabled:cursor-wait disabled:opacity-60
-                            focus-visible:outline-2
-                            focus-visible:outline-offset-2
+                            focus-visible:outline-2 focus-visible:outline-offset-2
                             focus-visible:outline-admin-primary"
                     >
                         <RefreshCw
@@ -199,9 +224,30 @@ export const BrandStories = () => {
                         />
                     </button>
 
+                    {/* Reorder */}
+                    {counts.published > 1 && !error && (
+                        <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => actions.openReorder(stories)}
+                            className="inline-flex h-11 cursor-pointer items-center
+                                justify-center gap-2 rounded-xl border border-admin-border
+                                bg-admin-card px-4 text-sm font-medium text-admin-text
+                                shadow-sm transition-all duration-200
+                                enabled:hover:border-admin-primary/30
+                                enabled:hover:bg-admin-primary-light
+                                enabled:hover:text-admin-primary
+                                disabled:cursor-wait disabled:opacity-50"
+                        >
+                            <ArrowDownUp size={17} strokeWidth={1.8} />
+                            Reorder
+                        </button>
+                    )}
+
+                    {/* Add Story */}
                     <button
                         type="button"
-                        disabled={isLoading || Boolean(error)}
+                        disabled={isBusy || Boolean(error)}
                         onClick={() => setEditor({
                             story: null,
                         })}
@@ -340,9 +386,14 @@ export const BrandStories = () => {
                                     key={`${story.id}-${story.imageId}`}
                                     story={story}
                                     index={index}
+                                    publishedCount={counts.published}
+                                    disabled={isBusy}
                                     onEdit={(selectedStory) => setEditor({
                                         story: selectedStory,
                                     })}
+                                    onToggle={() => actions.toggle(story)}
+                                    onDuplicate={() => actions.duplicate(story)}
+                                    onDelete={() => actions.openDelete(story)}
                                 />
                             ))}
                         </div>
@@ -380,6 +431,26 @@ export const BrandStories = () => {
                     firstStory={counts.published === 0}
                     onSave={handleSave}
                     onCancel={() => setEditor(null)}
+                />
+            )}
+
+            {/* Brand Story management dialog */}
+            {actions.dialog && (
+                <BrandStoryActionDialog
+                    stories={
+                        actions.dialog.kind === "reorder"
+                            ? actions.dialog.stories
+                            : []
+                    }
+                    storyToDelete={
+                        actions.dialog.kind === "delete"
+                            ? actions.dialog.story
+                            : null
+                    }
+                    busy={actions.busy}
+                    error={actions.error}
+                    onCancel={actions.close}
+                    onConfirm={actions.confirm}
                 />
             )}
         </div>
