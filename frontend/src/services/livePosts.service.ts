@@ -4,8 +4,66 @@ import { uploadMedia } from "./media.service";
 
 import type {
     AdminLivePost,
+    LivePost,
     LivePostFields,
+    PublicLivePostsResponse,
 } from "../types/livePost";
+
+// Get published Live Posts
+export const getPublicLivePosts = async (
+    offset = 0,
+    signal?: AbortSignal
+): Promise<PublicLivePostsResponse> => {
+    const response = await api<LivePost[]>(
+        `/public/posts?offset=${offset}`,
+        {
+            method: "GET",
+            signal,
+        }
+    );
+
+    if (
+        !Array.isArray(response.data) ||
+        response.data.some(
+            (post) =>
+                !post ||
+                !Number.isInteger(post.id) ||
+                typeof post.image !== "string" ||
+                !post.image.trim() ||
+                typeof post.imageAlt !== "string" ||
+                !Number.isInteger(post.likeCount) ||
+                post.likeCount < 0 ||
+                !Number.isInteger(post.commentCount) ||
+                post.commentCount < 0 ||
+                !Number.isInteger(post.displayOrder) ||
+                (post.displayOrder ?? 0) < 1
+        )
+    ) {
+        throw new Error("Invalid Live Posts response.");
+    }
+
+    const pagination = response.pagination;
+
+    if (
+        !pagination ||
+        typeof pagination.hasMore !== "boolean" ||
+        (
+            pagination.hasMore
+                ? !Number.isSafeInteger(pagination.nextOffset) ||
+                    (pagination.nextOffset ?? 0) <= offset ||
+                    response.data.length === 0
+                : pagination.nextOffset !== null
+        )
+    ) {
+        throw new Error("Invalid Live Posts pagination.");
+    }
+
+    return {
+        posts: response.data,
+        hasMore: pagination.hasMore,
+        nextOffset: pagination.nextOffset,
+    };
+};
 
 // Get all admin Live Posts
 export const getAdminLivePosts = async (

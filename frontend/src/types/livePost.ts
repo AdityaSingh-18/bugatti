@@ -45,6 +45,12 @@ export type LivePostActionState = {
     post: AdminLivePost;
 };
 
+export type PublicLivePostsResponse = {
+    posts: LivePost[];
+    hasMore: boolean;
+    nextOffset: number | null;
+};
+
 export const MAX_ENGAGEMENT_COUNT = 2147483647;
 
 export const MIN_PUBLISHED_POSTS = 1;

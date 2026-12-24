@@ -2,6 +2,10 @@ export type ApiResponse<T> = {
     success: true;
     data: T;
     count?: number;
+    pagination?: {
+        hasMore: boolean;
+        nextOffset: number | null;
+    };
 };
 
 type ApiErrorResponse = {

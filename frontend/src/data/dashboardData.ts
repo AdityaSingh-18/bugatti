@@ -7,17 +7,17 @@ import {
 
 import { adminNavigation } from "./adminNavigation";
 
-import { postData } from "./postData";
-
 type DashboardCounts = {
     carCount: number | string;
     brandStoryCount: number | string;
+    postCount: number | string;
     quoteCount: number | string;
 };
 
 export const getDashboardStats = ({
     carCount,
     brandStoryCount,
+    postCount,
     quoteCount,
 }: DashboardCounts) => [
     {
@@ -41,7 +41,7 @@ export const getDashboardStats = ({
     {
         id: 3,
         title: "Live Posts",
-        value: postData.length,
+        value: postCount,
         icon: Images,
         path: "/admin/posts",
         iconBg: "bg-admin-lavender",

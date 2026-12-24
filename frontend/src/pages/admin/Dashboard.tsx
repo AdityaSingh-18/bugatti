@@ -1,10 +1,12 @@
 import { StatCard } from "../../components/admin/StatCard";
 import { ContentOverview } from "../../components/admin/ContentOverview";
 import { CarPreview } from "../../components/admin/CarPreview";
+
 import { getDashboardStats } from "../../data/dashboardData";
 
 import { useAdminBrandStories } from "../../hooks/useAdminBrandStories";
 import { useCars } from "../../hooks/useCars";
+import { useAdminLivePosts } from "../../hooks/useAdminLivePosts";
 import { useAdminQuotes } from "../../hooks/useAdminQuotes";
 
 export const Dashboard = () => {
@@ -22,6 +24,12 @@ export const Dashboard = () => {
     } = useCars("admin");
 
     const {
+        counts: postCounts,
+        isLoading: postsLoading,
+        error: postsError,
+    } = useAdminLivePosts();
+
+    const {
         quotes,
         isLoading: quotesLoading,
         error: quotesError,
@@ -35,6 +43,10 @@ export const Dashboard = () => {
         brandStoryCount: storiesLoading || storiesError
             ? "—"
             : storyCounts.all,
+
+        postCount: postsLoading || postsError
+            ? "—"
+            : postCounts.all,
 
         quoteCount: quotesLoading || quotesError
             ? "—"
