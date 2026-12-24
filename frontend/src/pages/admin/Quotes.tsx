@@ -138,7 +138,7 @@ export const Quotes = () => {
                     </h1>
 
                     <p className="mt-2 text-sm text-admin-muted">
-                        Manage the rotating quotes displayed on your homepage.
+                        Manage the animated quotes displayed on your homepage.
                     </p>
                 </div>
 

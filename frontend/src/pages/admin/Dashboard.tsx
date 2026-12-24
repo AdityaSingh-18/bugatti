@@ -5,6 +5,7 @@ import { getDashboardStats } from "../../data/dashboardData";
 
 import { useAdminBrandStories } from "../../hooks/useAdminBrandStories";
 import { useCars } from "../../hooks/useCars";
+import { useAdminQuotes } from "../../hooks/useAdminQuotes";
 
 export const Dashboard = () => {
     const {
@@ -20,10 +21,25 @@ export const Dashboard = () => {
         refetch,
     } = useCars("admin");
 
-    const dashboardStats = getDashboardStats(
-        isLoading || error ? "—" : cars.length,
-        storiesLoading || storiesError ? "—" : storyCounts.all
-    );
+    const {
+        quotes,
+        isLoading: quotesLoading,
+        error: quotesError,
+    } = useAdminQuotes();
+
+    const dashboardStats = getDashboardStats({
+        carCount: isLoading || error
+            ? "—"
+            : cars.length,
+
+        brandStoryCount: storiesLoading || storiesError
+            ? "—"
+            : storyCounts.all,
+
+        quoteCount: quotesLoading || quotesError
+            ? "—"
+            : quotes.length,
+    });
 
     return (
         <div className="px-6 py-4 md:px-8">

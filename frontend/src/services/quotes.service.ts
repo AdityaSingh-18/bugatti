@@ -3,7 +3,37 @@ import { api } from "../lib/api";
 import {
     normalizeQuote,
     type AdminQuote,
+    type Quote,
 } from "../types/quote";
+
+// Get public quotes
+export const getPublicQuotes = async (
+    signal?: AbortSignal
+): Promise<Quote[]> => {
+    const response = await api<Quote[]>(
+        "/public/quotes",
+        {
+            method: "GET",
+            signal,
+        }
+    );
+
+    if (
+        !Array.isArray(response.data) ||
+        response.data.some(
+            (quote) =>
+                !quote ||
+                !Number.isInteger(quote.id) ||
+                typeof quote.text !== "string" ||
+                !quote.text.trim() ||
+                !Number.isInteger(quote.displayOrder)
+        )
+    ) {
+        throw new Error("Invalid quotes response.");
+    }
+
+    return response.data;
+};
 
 // Get all admin quotes
 export const getAdminQuotes = async (

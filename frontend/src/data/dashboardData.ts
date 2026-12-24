@@ -8,12 +8,18 @@ import {
 import { adminNavigation } from "./adminNavigation";
 
 import { postData } from "./postData";
-import { quotesData } from "./quotesData";
 
-export const getDashboardStats = (
-    carCount: number | string,
-    brandStoryCount: number | string
-) => [
+type DashboardCounts = {
+    carCount: number | string;
+    brandStoryCount: number | string;
+    quoteCount: number | string;
+};
+
+export const getDashboardStats = ({
+    carCount,
+    brandStoryCount,
+    quoteCount,
+}: DashboardCounts) => [
     {
         id: 1,
         title: "Hyper Sports Cars",
@@ -44,7 +50,7 @@ export const getDashboardStats = (
     {
         id: 4,
         title: "Quotes",
-        value: quotesData.length,
+        value: quoteCount,
         icon: Quote,
         path: "/admin/quotes",
         iconBg: "bg-admin-rose",
