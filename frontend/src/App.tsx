@@ -7,6 +7,7 @@ import {
 
 import { AuthProvider } from "./providers/AuthProvider";
 
+import { Login } from "./pages/admin/Login";
 import { HomeLayout } from "./layouts/HomeLayout";
 import { AdminLayout } from "./layouts/AdminLayout";
 
@@ -44,6 +45,8 @@ export const App = () => {
                         </AuthProvider>
                     }
                 >
+                    <Route path="/login" element={<Login />} />
+
                     <Route path="/admin" element={<AdminLayout />}>
                         <Route index element={<Dashboard />} />
                         <Route path="banners" element={<Banners />} />
