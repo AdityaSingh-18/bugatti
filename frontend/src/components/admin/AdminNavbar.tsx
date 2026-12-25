@@ -3,6 +3,8 @@ import { Menu, ChevronRight } from "lucide-react";
 
 import { adminNavigation } from "../../data/adminNavigation";
 
+import { UserProfile } from "./auth/UserProfile";
+
 type Props = {
     onMenuClick: () => void;
 };
@@ -18,30 +20,27 @@ export const AdminNavbar = ({ onMenuClick }: Props) => {
         );
 
     return (
-        <header className="flex items-center justify-between
-            h-19 shrink-0 px-4 sm:px-8
-            bg-admin-card border-b border-admin-border">
-
-            <div className="flex items-center gap-3 min-w-0">
-
+        <header className="relative z-30 flex h-19 shrink-0 items-center justify-between gap-4 border-b 
+            border-admin-border bg-admin-card px-4 sm:px-8"
+        >
+            {/* Navigation */}
+            <div className="flex min-w-0 items-center gap-3">
                 <button
                     type="button"
                     onClick={onMenuClick}
                     aria-label="Open sidebar"
                     aria-haspopup="dialog"
-                    className="lg:hidden p-2 rounded-lg
-                        text-admin-text hover:bg-admin-primary-light
-                        transition-colors duration-200 cursor-pointer"
+                    className="cursor-pointer rounded-lg p-2 text-admin-text transition-colors duration-200 
+                        hover:bg-admin-primary-light lg:hidden"
                 >
                     <Menu size={22} strokeWidth={1.7} />
                 </button>
 
+                {/* Breadcrumb */}
                 <div className="flex items-center gap-2 text-sm min-w-0">
-
                     <Link
                         to="/admin"
-                        className="hidden sm:block text-admin-muted
-                            hover:text-admin-primary transition-colors"
+                        className="hidden sm:block text-admin-muted hover:text-admin-primary transition-colors"
                     >
                         Workspace
                     </Link>
@@ -49,7 +48,7 @@ export const AdminNavbar = ({ onMenuClick }: Props) => {
                     <ChevronRight
                         size={15}
                         strokeWidth={1.7}
-                        className="hidden sm:block text-admin-muted"
+                        className="hidden shrink-0 text-admin-muted sm:block"
                     />
 
                     <span className="font-medium text-admin-text truncate">
@@ -58,24 +57,8 @@ export const AdminNavbar = ({ onMenuClick }: Props) => {
                 </div>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
-
-                <div className="flex items-center justify-center
-                    size-10 rounded-full bg-admin-primary-light
-                    text-admin-primary font-semibold text-sm">
-                    A
-                </div>
-
-                <div className="hidden sm:flex flex-col">
-                    <span className="text-sm font-semibold text-admin-text">
-                        Administrator
-                    </span>
-
-                    <span className="text-xs text-admin-muted">
-                        Admin Account
-                    </span>
-                </div>
-            </div>
+            {/* Authenticated user profile */}
+            <UserProfile key={pathname} />
         </header>
     );
 };
