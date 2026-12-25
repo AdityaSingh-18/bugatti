@@ -50,6 +50,13 @@
       "when": 1798111825020,
       "tag": "0006_create_live_posts_table",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798177999151,
+      "tag": "0007_create_auth_tables_and_role_constraints",
+      "breakpoints": true
     }
   ]
 }
