@@ -8,6 +8,7 @@ import { CarForm } from "../../components/admin/cars/CarForm";
 import { DeleteCarDialog } from "../../components/admin/cars/DeleteCarDialog";
 import { ReorderCarsDialog } from "../../components/admin/cars/ReorderCarsDialog";
 
+import { useAuth } from "../../hooks/useAuth";
 import { useCars } from "../../hooks/useCars";
 import type { Car } from "../../types/car";
 
@@ -27,6 +28,8 @@ const initialFilters: CarFilterState = {
 
 export const Cars = () => {
     const reduceMotion = useReducedMotion();
+
+    const { canManageContent } = useAuth();
 
     const {
         cars,
@@ -103,7 +106,7 @@ export const Cars = () => {
 
     // Publish and unpublish car
     const handleTogglePublish = async (id: number) => {
-        if (operationRef.current) return;
+        if (!canManageContent || operationRef.current)  return;
 
         const car = cars.find((item) => item.id === id);
 
@@ -155,7 +158,7 @@ export const Cars = () => {
 
     // Delete car
     const handleDeleteCar = async () => {
-        if (!carToDelete || operationRef.current) return;
+        if (!canManageContent || !carToDelete || operationRef.current)  return;
 
         operationRef.current = true;
 
@@ -200,7 +203,7 @@ export const Cars = () => {
 
     // Reorder cars
     const handleSaveOrder = async (updatedCars: Car[]) => {
-        if (operationRef.current) return;
+        if (!canManageContent || operationRef.current)  return;
 
         operationRef.current = true;
 
@@ -501,6 +504,8 @@ export const Cars = () => {
                                         setEditor(car);
                                     }}
                                     onDelete={(car) => {
+                                        if (!canManageContent)  return;
+
                                         setActionError(null);
                                         setCarToDelete(car);
                                     }}
@@ -524,7 +529,7 @@ export const Cars = () => {
             )}
 
             {/* Delete Confirmation */}
-            {carToDelete && (
+            {canManageContent && carToDelete && (
                 <DeleteCarDialog
                     car={carToDelete}
                     isDeleting={isDeleting}

@@ -18,6 +18,8 @@ import {
     useReducedMotion,
 } from "framer-motion";
 
+import { useAuth } from "../../../hooks/useAuth";
+
 import type { AdminFeature } from "../../../types/banner";
 
 type Props = {
@@ -39,6 +41,8 @@ export const FeatureActionsMenu = ({
     onDuplicate,
     onDelete,
 }: Props) => {
+    const { canManageContent } = useAuth();
+
     const [isOpen, setIsOpen] = useState(false);
 
     const menuRef = useRef<HTMLDivElement>(null);
@@ -83,7 +87,7 @@ export const FeatureActionsMenu = ({
     }, [isOpen]);
 
     const handleAction = (action: () => void) => {
-        if (disabled)  return;
+        if (!canManageContent || disabled)  return;
 
         setIsOpen(false);
         buttonRef.current?.focus();
@@ -143,11 +147,13 @@ export const FeatureActionsMenu = ({
                     >
                         <button
                             type="button"
-                            disabled={isLastPublished}
+                            disabled={!canManageContent || isLastPublished}
                             title={
-                                isLastPublished
-                                    ? "At least one feature must remain published."
-                                    : undefined
+                                !canManageContent
+                                    ? "Publication changes are disabled in demo mode"
+                                    : isLastPublished
+                                        ? "At least one feature must remain published."
+                                        : undefined
                             }
                             onClick={() => handleAction(onToggle)}
                             className={`${itemClass} text-admin-text enabled:hover:bg-admin-sidebar`}
@@ -171,11 +177,13 @@ export const FeatureActionsMenu = ({
 
                         <button
                             type="button"
-                            disabled={!canDuplicate}
+                            disabled={!canManageContent || !canDuplicate}
                             title={
-                                !canDuplicate
-                                    ? "Maximum of three features reached."
-                                    : undefined
+                                !canManageContent
+                                    ? "Duplicating features is disabled in demo mode"
+                                    : !canDuplicate
+                                        ? "Maximum of three features reached."
+                                        : undefined
                             }
                             onClick={() => handleAction(onDuplicate)}
                             className={`${itemClass} text-admin-text enabled:hover:bg-admin-sidebar`}
@@ -192,11 +200,13 @@ export const FeatureActionsMenu = ({
 
                         <button
                             type="button"
-                            disabled={!canDelete}
+                            disabled={!canManageContent || !canDelete}
                             title={
-                                !canDelete
-                                    ? "Keep at least one published feature."
-                                    : undefined
+                                !canManageContent
+                                    ? "Deleting features is disabled in demo mode"
+                                    : !canDelete
+                                        ? "Keep at least one published feature."
+                                        : undefined
                             }
                             onClick={() => handleAction(onDelete)}
                             className={`${itemClass} text-admin-danger enabled:hover:bg-admin-danger/10`}
@@ -205,11 +215,15 @@ export const FeatureActionsMenu = ({
                             Delete
                         </button>
 
-                        {isLastPublished && (
+                        {!canManageContent ? (
+                            <p className="px-3 pt-2 pb-2 text-[11px] leading-4 text-admin-muted">
+                                These actions are unavailable in demo mode.
+                            </p>
+                        ) : isLastPublished ? (
                             <p className="px-3 pt-2 pb-2 text-[11px] leading-4 text-admin-muted">
                                 Publish another feature to unpublish or delete this one.
                             </p>
-                        )}
+                        ) : null}
                     </motion.div>
                 )}
             </AnimatePresence>

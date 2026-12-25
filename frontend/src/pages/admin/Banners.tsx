@@ -5,8 +5,10 @@ import { FeatureBannerCard } from "../../components/admin/banners/FeatureBannerC
 import { BannerForm } from "../../components/admin/banners/BannerForm";
 import { FeatureActionDialog } from "../../components/admin/banners/FeatureActionDialog";
 
+import { useAuth } from "../../hooks/useAuth";
 import { useFeatureActions } from "../../hooks/useFeatureActions";
 import { useAdminBanners} from "../../hooks/useAdminBanners";
+
 import type {
     AdminHero,
     AdminFeature,
@@ -155,6 +157,8 @@ const EmptyFeatures = () => {
 export const Banners = () => {
     const reduceMotion = useReducedMotion();
 
+    const { canManageContent } = useAuth();
+    
     const {
       hero,
       features,
@@ -510,10 +514,14 @@ export const Banners = () => {
                                 })}
                                 onToggle={() => actions.toggle(feature)}
                                 onDuplicate={() => actions.duplicate(feature)}
-                                onDelete={() => actions.setDialog({
-                                    kind: "delete",
-                                    feature,
-                                })}
+                                onDelete={() => {
+                                    if (!canManageContent)  return;
+
+                                    actions.setDialog({
+                                        kind: "delete",
+                                        feature,
+                                    });
+                                }}
                             />
                         ))}
                     </div>
@@ -532,20 +540,22 @@ export const Banners = () => {
             )}
 
             {/* Feature Management Dialog */}
-            {actions.dialog && (
-                <FeatureActionDialog
-                    features={features.data}
-                    featureToDelete={
-                        actions.dialog.kind === "delete"
-                            ? actions.dialog.feature
-                            : null
-                    }
-                    busy={actions.busy}
-                    error={actions.error}
-                    onCancel={actions.close}
-                    onConfirm={actions.confirm}
-                />
-            )}
+            {actions.dialog &&
+                (canManageContent || actions.dialog.kind === "reorder") && (
+                    <FeatureActionDialog
+                        features={features.data}
+                        featureToDelete={
+                            actions.dialog.kind === "delete"
+                                ? actions.dialog.feature
+                                : null
+                        }
+                        busy={actions.busy}
+                        error={actions.error}
+                        onCancel={actions.close}
+                        onConfirm={actions.confirm}
+                    />
+                )
+            }
         </div>
     );
 };

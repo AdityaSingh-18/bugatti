@@ -7,6 +7,8 @@ import {
     Video,
 } from "lucide-react";
 
+import { useAuth } from "../../../hooks/useAuth";
+
 import type { Car } from "../../../types/car";
 
 type Props = {
@@ -24,25 +26,34 @@ type StatusProps = {
 };
 
 const Status = ({ car, onToggle }: StatusProps) => {
+    const { canManageContent } = useAuth();
+
     const action = car.isPublished ? "Unpublish" : "Publish";
 
     return (
         <button
             type="button"
+            disabled={!canManageContent}
             onClick={() => onToggle(car.id)}
             aria-label={`${action} ${car.name}`}
-            title={action}
+            title={
+                canManageContent
+                    ? action
+                    : "Changing publication status is disabled in demo mode"
+            }
             className={`inline-flex min-h-8 cursor-pointer items-center
                 justify-center gap-1.5 rounded-full border border-transparent
                 px-3 py-1 text-xs font-medium whitespace-nowrap
                 transition-colors duration-200
                 focus-visible:outline-2 focus-visible:outline-offset-2
                 focus-visible:outline-admin-primary
+                disabled:cursor-not-allowed
                 ${car.isPublished
                     ? `bg-admin-success/10 text-admin-success
-                        hover:bg-admin-success/15 hover:border-admin-success/20`
+                        enabled:hover:bg-admin-success/15
+                        enabled:hover:border-admin-success/20`
                     : `bg-admin-peach text-admin-text
-                        hover:border-admin-warning/30`
+                        enabled:hover:border-admin-warning/30`
                 }`}
         >
             <span
@@ -105,6 +116,8 @@ export const CarTable = ({
     onDelete,
     onTogglePublish,
 }: Props) => {
+    const { canManageContent } = useAuth();
+
     const actionButtons = (car: Car) => (
         <div className="inline-flex shrink-0 items-center gap-1">
             <button
@@ -123,16 +136,27 @@ export const CarTable = ({
 
             <button
                 type="button"
+                disabled={!canManageContent}
                 aria-label={`Delete ${car.name}`}
-                title="Delete car"
+                title={
+                    canManageContent
+                        ? "Delete car"
+                        : "Deleting cars is disabled in demo mode"
+                }
                 onClick={() => onDelete(car)}
                 className="inline-grid size-9 cursor-pointer place-items-center
                     rounded-xl text-admin-muted transition-colors duration-200
-                    hover:bg-admin-danger/10 hover:text-admin-danger
+                    enabled:hover:bg-admin-danger/10
+                    enabled:hover:text-admin-danger
+                    disabled:cursor-not-allowed disabled:opacity-35
                     focus-visible:outline-2 focus-visible:outline-offset-2
                     focus-visible:outline-admin-danger"
             >
-                <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
+                <Trash2
+                    size={16}
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                />
             </button>
         </div>
     );

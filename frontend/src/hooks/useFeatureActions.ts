@@ -7,6 +7,8 @@ import {
     reorderFeatures,
 } from "../services/features.service";
 
+import { useAuth } from "./useAuth";
+
 import { notify } from "../lib/toast";
 
 import type { AdminFeature } from "../types/banner";
@@ -24,6 +26,8 @@ export const useFeatureActions = (
     items: AdminFeature[],
     setItems: (items: AdminFeature[]) => void
 ) => {
+    const { canManageContent } = useAuth();
+
     const lock = useRef(false);
 
     const [busy, setBusy] = useState(false);
@@ -32,7 +36,7 @@ export const useFeatureActions = (
 
     // Close dialog
     const close = () => {
-        if (lock.current) return;
+        if (lock.current)  return;
 
         setDialog(null);
         setError(null);
@@ -42,7 +46,7 @@ export const useFeatureActions = (
     const run = async (
         work: () => Promise<void>
     ) => {
-        if (lock.current) return;
+        if (!canManageContent || lock.current)  return;
 
         lock.current = true;
 

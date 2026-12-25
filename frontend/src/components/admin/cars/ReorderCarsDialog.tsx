@@ -17,6 +17,9 @@ import {
     X,
 } from "lucide-react";
 
+import { DemoNotice } from "../auth/DemoNotice";
+
+import { useAuth } from "../../../hooks/useAuth";
 import type { Car } from "../../../types/car";
 
 type Props = {
@@ -171,6 +174,8 @@ export const ReorderCarsDialog = ({
     onCancel,
     onSave,
 }: Props) => {
+    const { canManageContent } = useAuth();
+
     const dialogRef = useRef<HTMLDialogElement>(null);
     const cancelRef = useRef<HTMLButtonElement>(null);
 
@@ -209,7 +214,6 @@ export const ReorderCarsDialog = ({
         const updatedCars = [...orderedCars];
 
         const [movedCar] = updatedCars.splice(index, 1);
-
         updatedCars.splice(targetIndex, 0, movedCar);
 
         setOrderedCars(updatedCars);
@@ -223,7 +227,7 @@ export const ReorderCarsDialog = ({
     };
 
     const handleSave = () => {
-        if (!hasChanges) return;
+        if (!canManageContent || !hasChanges || isSaving)  return;
 
         const updatedCars = orderedCars.map((car, index) => ({
             ...car,
@@ -360,6 +364,11 @@ export const ReorderCarsDialog = ({
                     </div>
                 )}
 
+                <DemoNotice className="mx-5 mb-4 shrink-0 sm:mx-7">
+                    Try rearranging cars using drag and drop or the arrow buttons.
+                    Changes will be discarded when you close this dialog.
+                </DemoNotice>
+
                 <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-admin-border
                     bg-admin-card px-5 py-5 sm:px-7">
                     <div>
@@ -393,7 +402,12 @@ export const ReorderCarsDialog = ({
 
                         <button
                             type="button"
-                            disabled={!hasChanges || isSaving}
+                            disabled={!canManageContent || !hasChanges || isSaving}
+                            title={
+                                !canManageContent
+                                    ? "Saving the order is disabled in demo mode"
+                                    : undefined
+                            }
                             onClick={handleSave}
                             className="flex h-11 cursor-pointer items-center justify-center
                                 gap-2 rounded-xl bg-admin-primary px-4 text-sm font-medium

@@ -11,20 +11,18 @@ import {
     X,
 } from "lucide-react";
 
+import { CarMediaField } from "./CarMediaField";
+import { DemoNotice } from "../auth/DemoNotice";
+
+import { saveCarWithMedia } from "../../../services/cars.service";
+import { MAX_MEDIA_SIZE } from "../../../services/media.service";
+
+import { useAuth } from "../../../hooks/useAuth";
+
 import type {
     Car,
     CarMediaFiles,
 } from "../../../types/car";
-
-import {
-    saveCarWithMedia,
-} from "../../../services/cars.service";
-
-import {
-    MAX_MEDIA_SIZE,
-} from "../../../services/media.service";
-
-import { CarMediaField } from "./CarMediaField";
 
 type Props = {
     car: Car | null;
@@ -87,6 +85,8 @@ export const CarForm = ({
     onSave,
     onCancel,
 }: Props) => {
+    const { canManageContent } = useAuth();
+  
     const dialog = useRef<HTMLDialogElement>(null);
     const savingRef = useRef(false);
 
@@ -200,7 +200,7 @@ export const CarForm = ({
     ) => {
         event.preventDefault();
 
-        if (checking || savingRef.current)  return;
+        if (!canManageContent || checking || savingRef.current)  return;
 
         setSaveError(null);
 
@@ -439,13 +439,20 @@ export const CarForm = ({
                         </div>
                     )}
 
-                    <p className="mb-3 text-xs text-admin-muted">
-                        {car
-                            ? car.isPublished
-                                ? "Changes will be reflected on the website after saving."
-                                : "Changes will be saved to this draft."
-                            : "New cars are saved as drafts until published."}
-                    </p>
+                    {canManageContent ? (
+                        <p className="mb-3 text-xs text-admin-muted">
+                            {car
+                                ? car.isPublished
+                                    ? "Changes will be reflected on the website after saving."
+                                    : "Changes will be saved to this draft."
+                                : "New cars are saved as drafts until published."}
+                        </p>
+                    ) : (
+                        <DemoNotice className="mb-3">
+                            You can edit details and preview media locally.
+                            Uploading and saving are disabled.
+                        </DemoNotice>
+                    )}
 
                     <div className="flex justify-end gap-3">
                         <button
@@ -460,11 +467,17 @@ export const CarForm = ({
 
                         <button
                             type="submit"
-                            disabled={checking || isSaving}
+                            disabled={!canManageContent || checking || isSaving}
+                            title={
+                                !canManageContent
+                                    ? "Saving cars is disabled in demo mode"
+                                    : undefined
+                            }
                             className="flex h-11 cursor-pointer items-center justify-center
                                 gap-2 rounded-xl bg-admin-primary px-5 text-sm
                                 font-medium text-white transition-colors duration-200
-                                hover:bg-admin-primary-hover disabled:cursor-wait disabled:opacity-60"
+                                enabled:hover:bg-admin-primary-hover
+                                disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {(isSaving || checking) && (
                                 <LoaderCircle

@@ -15,12 +15,12 @@ import {
 
 import { BannerMediaField } from "./BannerMediaField";
 import { BannerFormPreview } from "./BannerFormPreview";
+import { DemoNotice } from "../auth/DemoNotice";
 
 import { saveBanner } from "../../../services/bannerEditor.service";
+import { MAX_MEDIA_SIZE } from "../../../services/media.service";
 
-import {
-    MAX_MEDIA_SIZE,
-} from "../../../services/media.service";
+import { useAuth } from "../../../hooks/useAuth";
 
 import type {
     AdminHero,
@@ -118,6 +118,8 @@ export const BannerForm = ({
     onSave,
     onCancel,
 }: Props) => {
+    const { canManageContent } = useAuth();
+
     const dialogRef = useRef<HTMLDialogElement>(null);
     const savingRef = useRef(false);
     const objectUrls = useRef(new Set<string>());
@@ -298,7 +300,7 @@ export const BannerForm = ({
     ) => {
         event.preventDefault();
 
-        if (savingRef.current)  return;
+        if (!canManageContent || savingRef.current)  return;
 
         const nextErrors: Errors = {};
 
@@ -640,11 +642,17 @@ export const BannerForm = ({
                     )}
 
                     <div className="flex flex-wrap items-center justify-between gap-4">
-                        <p className="text-xs text-admin-muted">
-                            {willPublish
-                                ? "This section will be published."
-                                : "This section will be saved as a draft."}
-                        </p>
+                        {canManageContent ? (
+                            <p className="text-xs text-admin-muted">
+                                {willPublish
+                                    ? "This section will be published."
+                                    : "This section will be saved as a draft."}
+                            </p>
+                        ) : (
+                            <DemoNotice className="min-w-0 flex-1 basis-60">
+                                Preview changes locally. Uploading and saving are disabled.
+                            </DemoNotice>
+                        )}
 
                         <div className="ml-auto flex items-center gap-3">
                             <button
@@ -661,12 +669,17 @@ export const BannerForm = ({
 
                             <button
                                 type="submit"
-                                disabled={isSaving}
+                                disabled={!canManageContent || isSaving}
+                                title={
+                                    !canManageContent
+                                        ? "Saving banners is disabled in demo mode"
+                                        : undefined
+                                }
                                 className="inline-flex h-11 cursor-pointer items-center
                                     justify-center gap-2 rounded-xl bg-admin-primary
                                     px-5 text-sm font-medium text-white
                                     transition-colors hover:bg-admin-primary-hover
-                                    disabled:cursor-wait disabled:opacity-60"
+                                    disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {isSaving && (
                                     <LoaderCircle
