@@ -1,4 +1,11 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+    Outlet,
+} from "react-router-dom";
+
+import { AuthProvider } from "./providers/AuthProvider";
 
 import { HomeLayout } from "./layouts/HomeLayout";
 import { AdminLayout } from "./layouts/AdminLayout";
@@ -30,35 +37,43 @@ export const App = () => {
                     <Route path="/" element={<Home />} />
                 </Route>
 
-                <Route path="/admin" element={<AdminLayout />}>
-                    <Route index element={<Dashboard />} />
-                    <Route path="banners" element={<Banners />} />
-                    <Route path="brand-stories" element={<BrandStories />} />
-                    <Route path="quotes" element={<Quotes />} />
-                    <Route path="cars" element={<Cars />} />
-                    <Route path="posts" element={<LivePosts />} />
-
-                    {adminNavigation
-                        .flatMap((group) => group.items)
-                        .filter((item) => !implementedRoutes.includes(item.path))
-                        .map((item) => (
-                            <Route
-                                key={item.path}
-                                path={item.path}
-                                element={
-                                    <div className="p-6 md:p-10">
-                                        <h1 className="text-3xl font-semibold tracking-tight">
-                                            {item.name}
-                                        </h1>
-
-                                        <p className="mt-2 text-sm text-admin-muted">
-                                            This section is under development.
-                                        </p>
-                                    </div>
-                                }
-                            />
-                        ))
+                <Route
+                    element={
+                        <AuthProvider>
+                            <Outlet />
+                        </AuthProvider>
                     }
+                >
+                    <Route path="/admin" element={<AdminLayout />}>
+                        <Route index element={<Dashboard />} />
+                        <Route path="banners" element={<Banners />} />
+                        <Route path="brand-stories" element={<BrandStories />} />
+                        <Route path="quotes" element={<Quotes />} />
+                        <Route path="cars" element={<Cars />} />
+                        <Route path="posts" element={<LivePosts />} />
+
+                        {adminNavigation
+                            .flatMap((group) => group.items)
+                            .filter((item) => !implementedRoutes.includes(item.path))
+                            .map((item) => (
+                                <Route
+                                    key={item.path}
+                                    path={item.path}
+                                    element={
+                                        <div className="p-6 md:p-10">
+                                            <h1 className="text-3xl font-semibold tracking-tight">
+                                                {item.name}
+                                            </h1>
+
+                                            <p className="mt-2 text-sm text-admin-muted">
+                                                This section is under development.
+                                            </p>
+                                        </div>
+                                    }
+                                />
+                            ))
+                        }
+                    </Route>
                 </Route>
             </Routes>
         </BrowserRouter>
