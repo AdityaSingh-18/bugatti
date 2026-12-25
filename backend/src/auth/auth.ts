@@ -1,7 +1,10 @@
 import { getRequiredEnv } from "../config/env.js";
 
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+
+import { eq } from "drizzle-orm";
 
 import { db } from "../db/index.js";
 import * as schema from "../db/schema/index.js";
@@ -9,6 +12,9 @@ import * as schema from "../db/schema/index.js";
 const authSecret = getRequiredEnv("BETTER_AUTH_SECRET");
 const authUrl = getRequiredEnv("BETTER_AUTH_URL");
 const frontendUrl = getRequiredEnv("FRONTEND_URL");
+
+const ADMIN_SESSION_DURATION = 60 * 60 * 24 * 7;
+const DEMO_SESSION_DURATION = 60 * 60 * 2;
 
 if (authSecret.length < 32) {
     throw new Error(
@@ -44,8 +50,8 @@ export const auth = betterAuth({
 
     // Database-backed sessions
     session: {
-        expiresIn: 60 * 60 * 24 * 7,
-        updateAge: 60 * 60 * 24,
+        expiresIn: ADMIN_SESSION_DURATION,
+        disableSessionRefresh: true,
 
         cookieCache: {
             enabled: false,
@@ -80,6 +86,82 @@ export const auth = betterAuth({
                 type: "date",
                 required: false,
                 input: false,
+            },
+        },
+    },
+
+    // Authentication lifecycle
+    databaseHooks: {
+        session: {
+            create: {
+                // Validate account before creating a session
+                before: async (session) => {
+                    const [existingUser] = await db
+                        .select({
+                            id: schema.user.id,
+                            role: schema.user.role,
+                            isActive: schema.user.isActive,
+                        })
+                        .from(schema.user)
+                        .where(
+                            eq(schema.user.id, session.userId)
+                        )
+                        .limit(1);
+
+                    if (
+                        !existingUser ||
+                        !existingUser.isActive
+                    ) {
+                        throw new APIError("FORBIDDEN", {
+                            message: "Account access denied.",
+                        });
+                    }
+
+                    if (
+                        existingUser.role !== "super_admin" &&
+                        existingUser.role !== "admin" &&
+                        existingUser.role !== "demo"
+                    ) {
+                        throw new APIError("FORBIDDEN", {
+                            message: "Account access denied.",
+                        });
+                    }
+
+                    // Apply a shorter expiration for Demo sessions
+                    if (existingUser.role === "demo") {
+                        return {
+                            data: {
+                                ...session,
+                                expiresAt: new Date(
+                                    Date.now() +
+                                    DEMO_SESSION_DURATION * 1000
+                                ),
+                            },
+                        };
+                    }
+
+                    return {
+                        data: session,
+                    };
+                },
+
+                // Record successful login
+                after: async (session) => {
+                    try {
+                        await db
+                            .update(schema.user)
+                            .set({
+                                lastLoginAt: new Date(),
+                            })
+                            .where(
+                                eq(schema.user.id, session.userId)
+                            );
+                    } catch {
+                        console.error(
+                            "Unable to update the last login timestamp."
+                        );
+                    }
+                },
             },
         },
     },

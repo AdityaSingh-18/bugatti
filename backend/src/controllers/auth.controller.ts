@@ -104,9 +104,13 @@ const getAuthErrorMessage = (
 
     if (
         endpoint === "/sign-in/email" &&
-        (status === 400 || status === 401)
+        (
+            status === 400 ||
+            status === 401 ||
+            status === 403
+        )
     ) {
-        return "Invalid email or password.";
+        return "Unable to sign in. Check your credentials or contact your administrator.";
     }
 
     if (status === 401) {
@@ -180,11 +184,23 @@ const handleAuthRequest = async (
             reply.header("Retry-After", retryAfter);
         }
 
+        // Handle unsuccessful authentication requests
         if (!response.ok) {
-            const status =
+            const responseStatus =
                 response.status >= 400
                     ? response.status
                     : 400;
+
+            // Keep credential failures consistent
+            const status =
+                endpoint === "/sign-in/email" &&
+                (
+                    responseStatus === 400 ||
+                    responseStatus === 401 ||
+                    responseStatus === 403
+                )
+                    ? 401
+                    : responseStatus;
 
             return reply.code(status).send({
                 success: false,
@@ -201,7 +217,43 @@ const handleAuthRequest = async (
                 | AuthSessionResponse
                 | null;
 
+            // Missing or expired session
             if (!result?.user || !result?.session) {
+                return reply.code(200).send({
+                    success: true,
+                    data: null,
+                });
+            }
+
+            // Reject disabled accounts
+            if (result.user.isActive !== true) {
+                return reply.code(403).send({
+                    success: false,
+                    message: "Your account has been disabled.",
+                });
+            }
+
+            // Reject unsupported account roles
+            if (
+                result.user.role !== "super_admin" &&
+                result.user.role !== "admin" &&
+                result.user.role !== "demo"
+            ) {
+                return reply.code(403).send({
+                    success: false,
+                    message: "Access denied.",
+                });
+            }
+
+            // Validate session expiration
+            const expiresAt = Date.parse(
+                result.session.expiresAt
+            );
+
+            if (
+                !Number.isFinite(expiresAt) ||
+                expiresAt <= Date.now()
+            ) {
                 return reply.code(200).send({
                     success: true,
                     data: null,
