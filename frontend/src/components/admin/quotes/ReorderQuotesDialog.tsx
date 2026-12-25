@@ -24,6 +24,8 @@ import {
 
 import { reorderAdminQuotes } from "../../../services/quotes.service";
 
+import { useAuth } from "../../../hooks/useAuth";
+
 import type { AdminQuote } from "../../../types/quote";
 
 type Props = {
@@ -50,7 +52,7 @@ const ReorderQuoteItem = ({
 }: ReorderItemProps) => {
     const controls = useDragControls();
     const reduceMotion = useReducedMotion();
-
+    
     return (
         <Reorder.Item
             value={quote}
@@ -150,9 +152,11 @@ export const ReorderQuotesDialog = ({
 }: Props) => {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const lock = useRef(false);
-
+    
     const reduceMotion = useReducedMotion();
 
+    const { canManageContent } = useAuth();
+    
     const [originalQuotes] = useState(() => [...quotes]);
     const [orderedQuotes, setOrderedQuotes] = useState(() => [...quotes]);
     const [isSaving, setIsSaving] = useState(false);
@@ -236,7 +240,7 @@ export const ReorderQuotesDialog = ({
 
     // Save updated order
     const handleSave = async () => {
-        if (lock.current || !hasChanges)  return;
+        if (!canManageContent || lock.current || !hasChanges)  return;
         lock.current = true;
 
         setIsSaving(true);
@@ -336,7 +340,6 @@ export const ReorderQuotesDialog = ({
                             disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <RotateCcw size={14} strokeWidth={1.8} />
-
                         Reset order
                     </button>
                 </div>
@@ -377,6 +380,19 @@ export const ReorderQuotesDialog = ({
                     </div>
                 )}
 
+                {!canManageContent && (
+                    <div className="mx-5 mb-4 rounded-xl bg-admin-peach/60
+                        px-4 py-3 sm:mx-6"
+                    >
+                        <p className="text-xs leading-relaxed text-[#80532F]">
+                            <span className="font-semibold">
+                                Demo mode.
+                            </span>{" "}
+                            Try rearranging quotes. Changes will be discarded when you close this dialog.
+                        </p>
+                    </div>
+                )}
+
                 {/* Footer */}
                 <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t
                     border-admin-border bg-admin-bg/50 px-5 py-5 sm:px-7"
@@ -396,12 +412,16 @@ export const ReorderQuotesDialog = ({
 
                     <button
                         type="button"
-                        disabled={!hasChanges || isSaving}
+                        disabled={!canManageContent || !hasChanges || isSaving}
                         onClick={handleSave}
-                        className="inline-flex h-11 cursor-pointer
-                            items-center justify-center gap-2
-                            rounded-xl bg-admin-primary px-5
-                            text-sm font-medium text-white shadow-sm
+                        title={
+                            !canManageContent
+                                ? "Saving the order is disabled in demo mode"
+                                : undefined
+                        }
+                        className="inline-flex h-11 cursor-pointer items-center
+                            justify-center gap-2 rounded-xl bg-admin-primary
+                            px-5 text-sm font-medium text-white shadow-sm
                             transition-all duration-200
                             enabled:hover:bg-admin-primary-hover
                             motion-safe:enabled:active:scale-[0.98]

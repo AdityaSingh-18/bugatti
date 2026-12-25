@@ -19,6 +19,7 @@ import { QuoteForm } from "../../components/admin/quotes/QuoteForm";
 import { DeleteQuoteDialog } from "../../components/admin/quotes/DeleteQuoteDialog";
 import { ReorderQuotesDialog } from "../../components/admin/quotes/ReorderQuotesDialog";
 
+import { useAuth } from "../../hooks/useAuth";
 import { useAdminQuotes } from "../../hooks/useAdminQuotes";
 
 import { notify } from "../../lib/toast";
@@ -45,10 +46,7 @@ const QuoteListSkeleton = () => {
                     <div className="size-10 shrink-0 rounded-xl bg-admin-sidebar" />
 
                     <div className="flex-1 space-y-2">
-                        <div
-                            className={`h-4 rounded-lg bg-admin-sidebar
-                                ${index % 2 === 0 ? "w-3/4" : "w-1/2"}`}
-                        />
+                        <div className={`h-4 rounded-lg bg-admin-sidebar ${index % 2 === 0 ? "w-3/4" : "w-1/2"}`} />
 
                         <div className="h-3 w-20 rounded-lg bg-admin-sidebar" />
                     </div>
@@ -61,6 +59,8 @@ const QuoteListSkeleton = () => {
 };
 
 export const Quotes = () => {
+    const { canManageContent } = useAuth();
+
     const {
         quotes,
         setQuotes,
@@ -389,7 +389,11 @@ export const Quotes = () => {
                             onEdit={(quote) => setEditor({
                                 quote,
                             })}
-                            onDelete={(quote) => setDeleteQuote(quote)}
+                            onDelete={(quote) => {
+                                if (!canManageContent)  return;
+
+                                setDeleteQuote(quote);
+                            }}
                         />
 
                         {/* Collection footer */}
@@ -429,7 +433,7 @@ export const Quotes = () => {
             )}
 
             {/* Delete confirmation */}
-            {deleteQuote && (
+            {canManageContent && deleteQuote && (
                 <DeleteQuoteDialog
                     quote={deleteQuote}
                     totalQuotes={quotes.length}

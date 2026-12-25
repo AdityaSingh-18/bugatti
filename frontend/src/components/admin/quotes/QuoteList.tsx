@@ -8,6 +8,8 @@ import {
     useReducedMotion,
 } from "framer-motion";
 
+import { useAuth } from "../../../hooks/useAuth";
+
 import {
     MAX_QUOTE_LENGTH,
     MIN_QUOTES,
@@ -32,7 +34,9 @@ export const QuoteList = ({
 }: Props) => {
     const reduceMotion = useReducedMotion();
 
-    const canDelete = totalQuotes > MIN_QUOTES;
+    const { canManageContent } = useAuth();
+
+    const canDelete = canManageContent && totalQuotes > MIN_QUOTES;
 
     return (
         <div>
@@ -131,21 +135,20 @@ export const QuoteList = ({
                                 onClick={() => onDelete(quote)}
                                 aria-label={`Delete quote ${quote.displayOrder}`}
                                 title={
-                                    canDelete
-                                        ? "Delete quote"
-                                        : `At least ${MIN_QUOTES} quotes are required`
+                                    !canManageContent
+                                        ? "Deleting quotes is disabled in demo mode"
+                                        : canDelete
+                                            ? "Delete quote"
+                                            : `At least ${MIN_QUOTES} quotes are required`
                                 }
-                                className="flex size-9 cursor-pointer
-                                    items-center justify-center rounded-lg
-                                    border border-admin-border text-admin-muted
-                                    transition-colors duration-200
+                                className="flex size-9 cursor-pointer items-center
+                                    justify-center rounded-lg border border-admin-border
+                                    text-admin-muted transition-colors duration-200
                                     enabled:hover:border-admin-danger/20
                                     enabled:hover:bg-admin-rose
                                     enabled:hover:text-admin-danger
-                                    disabled:cursor-not-allowed
-                                    disabled:opacity-35
-                                    focus-visible:outline-2
-                                    focus-visible:outline-offset-2
+                                    disabled:cursor-not-allowed disabled:opacity-35
+                                    focus-visible:outline-2 focus-visible:outline-offset-2
                                     focus-visible:outline-admin-danger"
                             >
                                 <Trash2 size={16} strokeWidth={1.7} />

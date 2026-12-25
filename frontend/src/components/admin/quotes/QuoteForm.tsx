@@ -23,6 +23,8 @@ import {
     updateAdminQuote,
 } from "../../../services/quotes.service";
 
+import { useAuth } from "../../../hooks/useAuth";
+
 import {
     MAX_QUOTE_LENGTH,
     MIN_QUOTES,
@@ -49,6 +51,8 @@ export const QuoteForm = ({
     const lock = useRef(false);
 
     const reduceMotion = useReducedMotion();
+
+    const { canManageContent } = useAuth();
 
     const isEditing = Boolean(quote);
     const isInitialSetup = !quote && quotes.length === 0;
@@ -150,7 +154,7 @@ export const QuoteForm = ({
     ) => {
         event.preventDefault();
 
-        if (lock.current)  return;
+        if (!canManageContent || lock.current)  return;
         setSubmitError(null);
 
         if (!validate())  return;
@@ -197,8 +201,7 @@ export const QuoteForm = ({
             aria-busy={isSaving}
             onCancel={(event) => {
                 event.preventDefault();
-
-                if (!lock.current) onCancel();
+                if (!lock.current)  onCancel();
             }}
             className="m-auto max-h-[92dvh] w-[calc(100%-2rem)]
                 max-w-5xl overflow-hidden rounded-3xl border
@@ -379,6 +382,19 @@ export const QuoteForm = ({
                     </div>
                 )}
 
+                {!canManageContent && (
+                    <div className="mx-5 mb-4 rounded-xl bg-admin-peach/60
+                        px-4 py-3 sm:mx-6"
+                    >
+                        <p className="text-xs leading-relaxed text-[#80532F]">
+                            <span className="font-semibold">
+                                Demo mode.
+                            </span>{" "}
+                            You can edit and preview quotes, but changes cannot be saved.
+                        </p>
+                    </div>
+                )}
+
                 {/* Footer */}
                 <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t 
                     border-admin-border bg-admin-card px-5 py-4 sm:px-7">
@@ -397,10 +413,16 @@ export const QuoteForm = ({
                     <button
                         type="submit"
                         disabled={
+                            !canManageContent ||
                             isSaving ||
                             texts.some(
                                 (text) => quoteLength(text) > MAX_QUOTE_LENGTH
                             )
+                        }
+                        title={
+                            !canManageContent
+                                ? "Saving is disabled in demo mode"
+                                : undefined
                         }
                         className="inline-flex h-11 cursor-pointer items-center
                             justify-center gap-2 rounded-xl bg-admin-primary

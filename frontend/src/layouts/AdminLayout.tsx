@@ -4,6 +4,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { AdminSidebar } from "../components/admin/AdminSidebar";
 import { AdminNavbar } from "../components/admin/AdminNavbar";
 import { AdminToaster } from "../components/admin/AdminToaster";
+import { DemoBanner } from "../components/admin/auth/DemoBanner";
 
 export const AdminLayout = () => {
     const sidebarRef = useRef<HTMLDialogElement>(null);
@@ -66,6 +67,8 @@ export const AdminLayout = () => {
             {/* Main Content */}
             <div className="flex flex-col flex-1 min-w-0">
                 <AdminNavbar onMenuClick={openSidebar} />
+
+                <DemoBanner />
 
                 <main className="flex-1 min-h-0 overflow-y-auto">
                     <Outlet />
