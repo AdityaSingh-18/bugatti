@@ -19,6 +19,8 @@ import { adminLivePostsRoutes } from "./routes/admin/livePosts.routes.js";
 
 import { publicMediaRoutes, adminMediaRoutes } from "./routes/media.routes.ts";
 
+import { requireAdminAccess } from "./middleware/auth.middleware.js";
+
 export const buildApp = () => {
     const app = Fastify({
         logger: {
@@ -68,33 +70,50 @@ export const buildApp = () => {
         prefix: "/api/media",
     });
 
-    // Local Development Admin Routes
+    // Protected Admin Routes
     if (
         process.env.NODE_ENV === "development" &&
         !process.env.VERCEL
     ) {
-        app.register(adminBannersRoutes, {
+        app.register(async (admin) => {
+            // Initialize authenticated user
+            admin.decorateRequest("authUser", null);
+
+            // Protect all admin endpoints
+            admin.addHook(
+                "onRequest",
+                requireAdminAccess
+            );
+
+            // Hero and Feature Sections
+            admin.register(adminBannersRoutes);
+
+            // Brand Stories
+            admin.register(adminBrandStoriesRoutes, {
+                prefix: "/brand-stories",
+            });
+
+            // Quotes
+            admin.register(adminQuotesRoutes, {
+                prefix: "/quotes",
+            });
+
+            // Cars
+            admin.register(adminCarsRoutes, {
+                prefix: "/cars",
+            });
+
+            // Live Posts
+            admin.register(adminLivePostsRoutes, {
+                prefix: "/posts",
+            });
+
+            // Media
+            admin.register(adminMediaRoutes, {
+                prefix: "/media",
+            });
+        }, {
             prefix: "/api/admin",
-        });
-
-        app.register(adminBrandStoriesRoutes, {
-            prefix: "/api/admin/brand-stories",
-        });
-
-        app.register(adminQuotesRoutes, {
-            prefix: "/api/admin/quotes",
-        });
-
-        app.register(adminCarsRoutes, {
-            prefix: "/api/admin/cars",
-        });
-
-        app.register(adminLivePostsRoutes, {
-            prefix: "/api/admin/posts",
-        });
-
-        app.register(adminMediaRoutes, {
-            prefix: "/api/admin/media",
         });
     }
 
