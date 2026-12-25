@@ -5,7 +5,10 @@ import {
     Outlet,
 } from "react-router-dom";
 
-import { AuthProvider } from "./providers/AuthProvider";
+import { AuthProvider } from "./context/AuthProvider";
+
+import { ProtectedRoute } from "./routes/ProtectedRoute";
+import { GuestRoute } from "./routes/GuestRoute";
 
 import { Login } from "./pages/admin/Login";
 import { HomeLayout } from "./layouts/HomeLayout";
@@ -45,37 +48,43 @@ export const App = () => {
                         </AuthProvider>
                     }
                 >
-                    <Route path="/login" element={<Login />} />
+                    {/* Guest routes */}
+                    <Route element={<GuestRoute />}>
+                        <Route path="/login" element={<Login />} />
+                    </Route>
 
-                    <Route path="/admin" element={<AdminLayout />}>
-                        <Route index element={<Dashboard />} />
-                        <Route path="banners" element={<Banners />} />
-                        <Route path="brand-stories" element={<BrandStories />} />
-                        <Route path="quotes" element={<Quotes />} />
-                        <Route path="cars" element={<Cars />} />
-                        <Route path="posts" element={<LivePosts />} />
+                    {/* Protected admin routes */}
+                    <Route element={<ProtectedRoute />}>
+                        <Route path="/admin" element={<AdminLayout />}>
+                            <Route index element={<Dashboard />} />
+                            <Route path="banners" element={<Banners />} />
+                            <Route path="brand-stories" element={<BrandStories />} />
+                            <Route path="quotes" element={<Quotes />} />
+                            <Route path="cars" element={<Cars />} />
+                            <Route path="posts" element={<LivePosts />} />
 
-                        {adminNavigation
-                            .flatMap((group) => group.items)
-                            .filter((item) => !implementedRoutes.includes(item.path))
-                            .map((item) => (
-                                <Route
-                                    key={item.path}
-                                    path={item.path}
-                                    element={
-                                        <div className="p-6 md:p-10">
-                                            <h1 className="text-3xl font-semibold tracking-tight">
-                                                {item.name}
-                                            </h1>
+                            {adminNavigation
+                                .flatMap((group) => group.items)
+                                .filter((item) => !implementedRoutes.includes(item.path))
+                                .map((item) => (
+                                    <Route
+                                        key={item.path}
+                                        path={item.path}
+                                        element={
+                                            <div className="p-6 md:p-10">
+                                                <h1 className="text-3xl font-semibold tracking-tight">
+                                                    {item.name}
+                                                </h1>
 
-                                            <p className="mt-2 text-sm text-admin-muted">
-                                                This section is under development.
-                                            </p>
-                                        </div>
-                                    }
-                                />
-                            ))
-                        }
+                                                <p className="mt-2 text-sm text-admin-muted">
+                                                    This section is under development.
+                                                </p>
+                                            </div>
+                                        }
+                                    />
+                                ))
+                            }
+                        </Route>
                     </Route>
                 </Route>
             </Routes>

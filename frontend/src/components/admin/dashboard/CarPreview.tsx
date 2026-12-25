@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
-import type { Car } from "../../types/car";
+import type { Car } from "../../../types/car";
 
 type Props = {
     cars: Car[];

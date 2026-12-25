@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 
-import { dashboardContent } from "../../data/dashboardData";
+import { dashboardContent } from "../../../data/dashboardData";
 
 export const ContentOverview = () => {
     const reduceMotion = useReducedMotion();

@@ -13,6 +13,20 @@ type ApiErrorResponse = {
     message: string;
 };
 
+export const AUTH_RECHECK_EVENT = "cms:auth-recheck";
+
+// API error with HTTP status
+export class ApiError extends Error {
+    readonly status: number;
+
+    constructor(message: string, status: number) {
+        super(message);
+
+        this.name = "ApiError";
+        this.status = status;
+    }
+}
+
 export const api = async <T>(
     endpoint: string,
     options: RequestInit = {}
@@ -28,10 +42,26 @@ export const api = async <T>(
         headers,
     });
 
+    // Recheck authentication after denied admin requests
+    if (
+        endpoint.startsWith("/admin/") &&
+        (
+            response.status === 401 ||
+            response.status === 403
+        )
+    ) {
+        window.dispatchEvent(
+            new Event(AUTH_RECHECK_EVENT)
+        );
+    }
+
     const contentType = response.headers.get("content-type");
 
     if (!contentType?.includes("application/json")) {
-        throw new Error("The server returned an unexpected response.");
+        throw new ApiError(
+            "The server returned an unexpected response.",
+            response.status
+        );
     }
 
     const result = await response.json() as
@@ -39,11 +69,17 @@ export const api = async <T>(
         | ApiErrorResponse;
 
     if (result.success === false) {
-        throw new Error(result.message);
+        throw new ApiError(
+            result.message,
+            response.status
+        );
     }
 
     if (!response.ok) {
-        throw new Error("Something went wrong.");
+        throw new ApiError(
+            "Something went wrong.",
+            response.status
+        );
     }
 
     return result;

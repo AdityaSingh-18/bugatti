@@ -3,8 +3,6 @@ import {
     type FormEvent,
 } from "react";
 
-import { useNavigate } from "react-router-dom";
-
 import {
     ArrowRight,
     Eye,
@@ -33,8 +31,6 @@ const demoCredentials = {
 } as const;
 
 export const LoginForm = () => {
-    const navigate = useNavigate();
-
     const reduceMotion = useReducedMotion();
 
     const {
@@ -103,10 +99,6 @@ export const LoginForm = () => {
                 email,
                 password,
                 rememberMe,
-            });
-
-            navigate("/admin", {
-                replace: true,
             });
 
             notify.success("Signed in successfully.");

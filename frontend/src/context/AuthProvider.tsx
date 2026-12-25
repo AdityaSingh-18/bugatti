@@ -7,7 +7,12 @@ import {
     type ReactNode,
 } from "react";
 
-import { AuthContext } from "../context/AuthContext";
+import { AuthContext } from "./AuthContext";
+
+import {
+    ApiError,
+    AUTH_RECHECK_EVENT,
+} from "../lib/api";
 
 import {
     getCurrentSession,
@@ -58,6 +63,20 @@ export const AuthProvider = ({ children }: Props) => {
 
                 setAuthData(null);
 
+                // Clear invalid or suspended sessions
+                if (
+                    error instanceof ApiError &&
+                    (
+                        error.status === 401 ||
+                        error.status === 403
+                    )
+                ) {
+                    setError(null);
+
+                    return;
+                }
+
+                // Preserve network and server errors
                 setError(
                     error instanceof Error
                         ? error.message
@@ -81,6 +100,32 @@ export const AuthProvider = ({ children }: Props) => {
 
         return () => {
             requestRef.current?.abort();
+        };
+    }, [loadSession]);
+
+    // Revalidate authentication after denied admin requests
+    useEffect(() => {
+        const handleAuthRecheck = () => {
+            if (
+                mutationRef.current ||
+                requestRef.current
+            ) {
+                return;
+            }
+
+            void loadSession();
+        };
+
+        window.addEventListener(
+            AUTH_RECHECK_EVENT,
+            handleAuthRecheck
+        );
+
+        return () => {
+            window.removeEventListener(
+                AUTH_RECHECK_EVENT,
+                handleAuthRecheck
+            );
         };
     }, [loadSession]);
 

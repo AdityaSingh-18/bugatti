@@ -1,6 +1,6 @@
-import { StatCard } from "../../components/admin/StatCard";
-import { ContentOverview } from "../../components/admin/ContentOverview";
-import { CarPreview } from "../../components/admin/CarPreview";
+import { StatCard } from "../../components/admin/dashboard/StatCard";
+import { ContentOverview } from "../../components/admin/dashboard/ContentOverview";
+import { CarPreview } from "../../components/admin/dashboard/CarPreview";
 
 import { getDashboardStats } from "../../data/dashboardData";
 
