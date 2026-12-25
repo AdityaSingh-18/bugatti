@@ -1,5 +1,7 @@
 import Fastify from "fastify";
 
+import { authRoutes } from "./routes/auth.routes.js";
+
 import { publicBannersRoutes } from "./routes/public/banners.routes.js";
 import { adminBannersRoutes } from "./routes/admin/banners.routes.js";
 
@@ -34,6 +36,11 @@ export const buildApp = () => {
             success: true,
             message: "Bugatti CMS backend is running",
         });
+    });
+
+    // Authentication routes
+    app.register(authRoutes, {
+        prefix: "/api/auth",
     });
 
     // Public Routes
