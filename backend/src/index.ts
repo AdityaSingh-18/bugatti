@@ -1,7 +1,26 @@
+import Fastify from "fastify";
+
 import { buildApp } from "./buildApp.ts";
 
-const app = buildApp();
+// Initialize Fastify
+const app = Fastify({
+    logger: {
+        level: "info",
+        redact: [
+            "req.headers.authorization",
+            "req.headers.cookie",
+            "res.headers['set-cookie']",
+            "req.body.password",
+            "req.body.currentPassword",
+            "req.body.newPassword",
+        ],
+    },
+});
 
+// Register routes and middleware
+buildApp(app);
+
+// Start backend server
 const startServer = async () => {
     try {
         const port = Number(process.env.PORT ?? 3000);

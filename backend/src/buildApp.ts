@@ -1,4 +1,4 @@
-import Fastify from "fastify";
+import type { FastifyInstance } from "fastify";
 
 import { authRoutes } from "./routes/auth.routes.js";
 import { adminAdministratorsRoutes } from "./routes/admin/administrators.routes.js";
@@ -24,20 +24,7 @@ import { publicMediaRoutes, adminMediaRoutes } from "./routes/media.routes.ts";
 
 import { requireAdminAccess } from "./middleware/auth.middleware.js";
 
-export const buildApp = () => {
-    const app = Fastify({
-        logger: {
-            level: "info",
-            redact: [
-                "req.headers.authorization",
-                "req.headers.cookie",
-                "res.headers['set-cookie']",
-                "req.body.password",
-                "req.body.currentPassword",
-                "req.body.newPassword",
-            ],
-        },
-    });
+export const buildApp = (app: FastifyInstance) => {
 
     // Health Check
     app.get("/api/health", async (_request, reply) => {
