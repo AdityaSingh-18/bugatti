@@ -16,6 +16,7 @@ import { LivePostActionDialog } from "../../components/admin/livePosts/LivePostA
 import { ReorderLivePostsDialog } from "../../components/admin/livePosts/ReorderLivePostsDialog";
 
 import { useAdminLivePosts } from "../../hooks/useAdminLivePosts";
+import { useAuth } from "../../hooks/useAuth";
 
 import type {
     AdminLivePost,
@@ -58,6 +59,8 @@ const LivePostSkeleton = () => {
 };
 
 export const LivePosts = () => {
+    const { canManageContent } = useAuth();
+
     const {
         posts,
         setPosts,
@@ -386,10 +389,14 @@ export const LivePosts = () => {
                                     onEdit={(post) => setEditor({
                                         post,
                                     })}
-                                    onAction={(action, post) => setActionState({
-                                        action,
-                                        post,
-                                    })}
+                                    onAction={(action, post) => {
+                                        if (!canManageContent)  return;
+
+                                        setActionState({
+                                            action,
+                                            post,
+                                        });
+                                    }}
                                 />
                             ))}
                         </div>
@@ -440,7 +447,7 @@ export const LivePosts = () => {
             )}
 
             {/* Post action confirmation */}
-            {actionState && (
+            {canManageContent && actionState && (
                 <LivePostActionDialog
                     post={actionState.post}
                     action={actionState.action}

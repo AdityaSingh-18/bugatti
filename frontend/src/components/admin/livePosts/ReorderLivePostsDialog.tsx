@@ -24,9 +24,13 @@ import {
     useReducedMotion,
 } from "framer-motion";
 
+import { DemoNotice } from "../auth/DemoNotice";
+
 import { reorderAdminLivePosts } from "../../../services/livePosts.service";
 
 import { formatEngagement } from "../../../lib/formatEngagement";
+
+import { useAuth } from "../../../hooks/useAuth";
 
 import type { AdminLivePost } from "../../../types/livePost";
 
@@ -168,6 +172,8 @@ export const ReorderLivePostsDialog = ({
     onSuccess,
     onCancel,
 }: Props) => {
+    const { canManageContent } = useAuth();
+
     const dialogRef = useRef<HTMLDialogElement>(null);
     const lock = useRef(false);
 
@@ -269,7 +275,7 @@ export const ReorderLivePostsDialog = ({
 
     // Save updated display order
     const handleSave = async () => {
-        if (lock.current || !hasChanges)  return;
+        if (!canManageContent || lock.current || !hasChanges)  return;
 
         lock.current = true;
 
@@ -404,6 +410,10 @@ export const ReorderLivePostsDialog = ({
                     </div>
                 )}
 
+                <DemoNotice className="mx-5 mb-4 shrink-0 sm:mx-6">
+                    Try rearranging published posts. Changes will be discarded when you close this dialog.
+                </DemoNotice>
+
                 {/* Footer */}
                 <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-admin-border
                     bg-admin-bg/50 px-5 py-5 sm:px-7"
@@ -421,7 +431,12 @@ export const ReorderLivePostsDialog = ({
 
                     <button
                         type="button"
-                        disabled={!hasChanges || isSaving}
+                        disabled={!canManageContent || !hasChanges || isSaving}
+                        title={
+                            !canManageContent
+                                ? "Saving the order is disabled in demo mode"
+                                : undefined
+                        }
                         onClick={handleSave}
                         className="inline-flex h-11 cursor-pointer items-center justify-center gap-2
                             rounded-xl bg-admin-primary px-5 text-sm font-medium text-white shadow-sm

@@ -18,6 +18,8 @@ import {
 
 import { formatEngagement } from "../../../lib/formatEngagement";
 
+import { useAuth } from "../../../hooks/useAuth";
+
 import {
     MIN_PUBLISHED_POSTS,
     type AdminLivePost,
@@ -41,6 +43,8 @@ export const LivePostCard = ({
     onEdit,
     onAction,
 }: Props) => {
+    const { canManageContent } = useAuth();
+
     const reduceMotion = useReducedMotion();
 
     const [failedImage, setFailedImage] = useState<string | null>(null);
@@ -232,17 +236,19 @@ export const LivePostCard = ({
                 {/* Publish or unpublish */}
                 <button
                     type="button"
-                    disabled={disabled || isProtected}
+                    disabled={!canManageContent || disabled || isProtected}
                     onClick={() => onAction(
                         post.isPublished ? "unpublish" : "publish",
                         post
                     )}
                     title={
-                        isProtected
-                            ? "At least one published post is required"
-                            : post.isPublished
-                                ? "Unpublish post"
-                                : "Publish post"
+                        !canManageContent
+                            ? "Publication changes are disabled in demo mode"
+                            : isProtected
+                                ? "At least one published post is required"
+                                : post.isPublished
+                                    ? "Unpublish post"
+                                    : "Publish post"
                     }
                     className={`inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg
                         border px-3 text-xs font-medium transition-colors duration-200
@@ -266,13 +272,19 @@ export const LivePostCard = ({
                     {/* Duplicate */}
                     <button
                         type="button"
-                        disabled={disabled}
+                        disabled={!canManageContent || disabled}
                         onClick={() => onAction("duplicate", post)}
                         aria-label={`Duplicate ${post.imageAlt}`}
-                        title="Duplicate post"
-                        className="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-admin-border
-                            bg-admin-card text-admin-muted transition-colors duration-200 enabled:hover:bg-admin-lavender 
-                            enabled:hover:text-[#70618F] disabled:cursor-wait disabled:opacity-50"
+                        title={
+                            canManageContent
+                                ? "Duplicate post"
+                                : "Duplicating posts is disabled in demo mode"
+                        }
+                        className="flex size-9 cursor-pointer items-center justify-center
+                            rounded-lg border border-admin-border bg-admin-card
+                            text-admin-muted transition-colors duration-200
+                            enabled:hover:bg-admin-lavender enabled:hover:text-[#70618F]
+                            disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <Copy size={16} strokeWidth={1.7} />
                     </button>
@@ -280,18 +292,22 @@ export const LivePostCard = ({
                     {/* Delete */}
                     <button
                         type="button"
-                        disabled={disabled || isProtected}
+                        disabled={!canManageContent || disabled || isProtected}
                         onClick={() => onAction("delete", post)}
                         aria-label={`Delete ${post.imageAlt}`}
                         title={
-                            isProtected
-                                ? "At least one published post is required"
-                                : "Delete post"
+                            !canManageContent
+                                ? "Deleting posts is disabled in demo mode"
+                                : isProtected
+                                    ? "At least one published post is required"
+                                    : "Delete post"
                         }
-                        className="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-admin-border
-                            bg-admin-card text-admin-muted transition-colors duration-200
+                        className="flex size-9 cursor-pointer items-center justify-center
+                            rounded-lg border border-admin-border bg-admin-card
+                            text-admin-muted transition-colors duration-200
                             enabled:hover:border-admin-danger/20 enabled:hover:bg-admin-rose
-                            enabled:hover:text-admin-danger disabled:cursor-not-allowed disabled:opacity-35"
+                            enabled:hover:text-admin-danger disabled:cursor-not-allowed
+                            disabled:opacity-35"
                     >
                         <Trash2 size={16} strokeWidth={1.7} />
                     </button>

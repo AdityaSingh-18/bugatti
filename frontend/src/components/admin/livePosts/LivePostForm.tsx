@@ -23,9 +23,12 @@ import {
 import { useReducedMotion } from "framer-motion";
 
 import { LivePostPreview } from "./LivePostPreview";
+import { DemoNotice } from "../auth/DemoNotice";
 
 import { saveAdminLivePost } from "../../../services/livePosts.service";
 import { MAX_MEDIA_SIZE } from "../../../services/media.service";
+
+import { useAuth } from "../../../hooks/useAuth";
 
 import {
     MAX_ENGAGEMENT_COUNT,
@@ -69,6 +72,8 @@ export const LivePostForm = ({
     onSave,
     onCancel,
 }: Props) => {
+    const { canManageContent } = useAuth();
+
     const dialogRef = useRef<HTMLDialogElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const lock = useRef(false);
@@ -253,7 +258,7 @@ export const LivePostForm = ({
     ) => {
         event.preventDefault();
 
-        if (lock.current)  return;
+        if (!canManageContent || lock.current)  return;
         setSubmitError(null);
 
         if (!validate())  return;
@@ -617,31 +622,38 @@ export const LivePostForm = ({
                             </div>
 
                             {/* Publication information */}
-                            <div className="flex items-start gap-3 rounded-2xl border border-admin-primary/10
-                                bg-admin-primary-light/50 p-4"
-                            >
-                                <Info
-                                    size={17}
-                                    strokeWidth={1.7}
-                                    className="mt-0.5 shrink-0 text-admin-primary"
-                                />
+                            {canManageContent ? (
+                                <div className="flex items-start gap-3 rounded-2xl border
+                                    border-admin-primary/10 bg-admin-primary-light/50 p-4"
+                                >
+                                    <Info
+                                        size={17}
+                                        strokeWidth={1.7}
+                                        className="mt-0.5 shrink-0 text-admin-primary"
+                                    />
 
-                                <div>
-                                    <p className="text-[13px] font-medium text-admin-primary">
-                                        Publication status
-                                    </p>
+                                    <div>
+                                        <p className="text-[13px] font-medium text-admin-primary">
+                                            Publication status
+                                        </p>
 
-                                    <p className="mt-1.5 text-xs leading-5 text-admin-muted">
-                                        {post
-                                            ? post.isPublished
-                                                ? "Changes will be applied to the published post."
-                                                : "This post will remain a draft after saving."
-                                            : isFirstPost
-                                                ? "Your first post will be published automatically."
-                                                : "This post will be saved as a draft."}
-                                    </p>
+                                        <p className="mt-1.5 text-xs leading-5 text-admin-muted">
+                                            {post
+                                                ? post.isPublished
+                                                    ? "Changes will be applied to the published post."
+                                                    : "This post will remain a draft after saving."
+                                                : isFirstPost
+                                                    ? "Your first post will be published automatically."
+                                                    : "This post will be saved as a draft."}
+                                        </p>
+                                    </div>
                                 </div>
-                            </div>
+                            ) : (
+                                <DemoNotice>
+                                    You can preview images and change engagement counts locally.
+                                    Uploading and saving are disabled.
+                                </DemoNotice>
+                            )}
                         </fieldset>
 
                         {/* Live preview */}
@@ -710,10 +722,16 @@ export const LivePostForm = ({
                     <button
                         type="submit"
                         disabled={
+                            !canManageContent ||
                             isSaving ||
                             Boolean(errors.image) ||
                             Boolean(image && !imageReady) ||
                             altLength > MAX_IMAGE_ALT_LENGTH
+                        }
+                        title={
+                            !canManageContent
+                                ? "Saving posts is disabled in demo mode"
+                                : undefined
                         }
                         className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl
                             bg-admin-primary px-5 text-sm font-medium text-white shadow-sm transition-all duration-200

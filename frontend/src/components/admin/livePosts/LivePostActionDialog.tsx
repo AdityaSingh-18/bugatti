@@ -26,6 +26,8 @@ import {
 
 import { formatEngagement } from "../../../lib/formatEngagement";
 
+import { useAuth } from "../../../hooks/useAuth";
+
 import {
     MIN_PUBLISHED_POSTS,
     type AdminLivePost,
@@ -86,6 +88,8 @@ export const LivePostActionDialog = ({
     onSuccess,
     onCancel,
 }: Props) => {
+    const { canManageContent } = useAuth();
+
     const dialogRef = useRef<HTMLDialogElement>(null);
     const cancelRef = useRef<HTMLButtonElement>(null);
     const lock = useRef(false);
@@ -137,7 +141,7 @@ export const LivePostActionDialog = ({
 
     // Execute selected action
     const handleConfirm = async () => {
-        if (lock.current || isProtected)  return;
+        if (!canManageContent || lock.current || isProtected)  return;
 
         lock.current = true;
 
@@ -300,7 +304,7 @@ export const LivePostActionDialog = ({
 
                 <button
                     type="button"
-                    disabled={isSubmitting || isProtected}
+                    disabled={!canManageContent || isSubmitting || isProtected}
                     onClick={handleConfirm}
                     className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl
                         px-5 text-sm font-medium text-white shadow-sm transition-all duration-200
