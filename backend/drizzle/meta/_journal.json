@@ -57,6 +57,13 @@
       "when": 1798177999151,
       "tag": "0007_create_auth_tables_and_role_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798280414509,
+      "tag": "0008_fix_banner_display_order_constraint",
+      "breakpoints": true
     }
   ]
 }

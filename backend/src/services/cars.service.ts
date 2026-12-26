@@ -10,6 +10,8 @@ import {
     sql as neonSql,
 } from "../db/index.js";
 
+import { withTransaction } from "../db/transaction.js";
+
 import {
     cars,
     media,
@@ -132,9 +134,14 @@ export const getCars = async (scope: CarScope) => {
 
 // Create car
 export const createCar = async (input: CarInput) => {
+    const {
+        imageId,
+        logoId,
+    } = input;
+
     if (
-        input.imageId === undefined ||
-        input.logoId === undefined
+        imageId === undefined ||
+        logoId === undefined
     ) {
         throw new CarServiceError(
             "Car image and logo are required.",
@@ -144,32 +151,42 @@ export const createCar = async (input: CarInput) => {
 
     await validateCarMedia(input);
 
-    const [createdCar] = await db
-        .insert(cars)
-        .values({
-            name: input.name,
-            text: input.text,
-            imgAlt: input.imgAlt,
-            imageId: input.imageId,
-            logoId: input.logoId,
-            videoId: input.videoId ?? null,
-            isPublished: false,
-
-            displayOrder: sql<number>`(
-                SELECT COALESCE(MAX(display_order), 0) + 1
-                FROM cars
-            )`,
-        })
-        .returning();
-
-    if (!createdCar) {
-        throw new CarServiceError(
-            "Unable to create car.",
-            500
+    return withTransaction(async (tx) => {
+        // Lock the cars collection before assigning display order
+        await tx.execute(
+            sql`
+                LOCK TABLE cars
+                IN SHARE ROW EXCLUSIVE MODE
+            `
         );
-    }
 
-    return formatCar(createdCar, "admin");
+        const [createdCar] = await tx
+            .insert(cars)
+            .values({
+                name: input.name,
+                text: input.text,
+                imgAlt: input.imgAlt,
+                imageId,
+                logoId,
+                videoId: input.videoId ?? null,
+                isPublished: false,
+
+                displayOrder: sql<number>`(
+                    SELECT COALESCE(MAX(display_order), 0) + 1
+                    FROM cars
+                )`,
+            })
+            .returning();
+
+        if (!createdCar) {
+            throw new CarServiceError(
+                "Unable to create car.",
+                500
+            );
+        }
+
+        return formatCar(createdCar, "admin");
+    });
 };
 
 // Update car
