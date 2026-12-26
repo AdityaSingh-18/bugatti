@@ -53,4 +53,5 @@ export type AuthContextValue = {
     signIn: (input: SignInInput) => Promise<void>;
     signOut: () => Promise<void>;
     refreshSession: () => Promise<void>;
+    updateProfileName: (userId: string, name: string) => void;
 };

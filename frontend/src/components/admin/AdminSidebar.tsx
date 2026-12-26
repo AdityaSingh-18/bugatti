@@ -10,14 +10,26 @@ type Props = {
 };
 
 export const AdminSidebar = ({ onClose }: Props) => {
-    const { canManageAdmins } = useAuth();
+    const {
+        canManageAdmins,
+        isDemo,
+    } = useAuth();
 
+    // Filter navigation based on account permissions
     const visibleNavigation = adminNavigation
         .map((group) => ({
             ...group,
-            items: group.items.filter(
-                (item) => !item.superAdminOnly || canManageAdmins
-            ),
+            items: group.items.filter((item) => {
+                if (item.superAdminOnly && !canManageAdmins) {
+                    return false;
+                }
+
+                if (item.hideFromDemo && isDemo) {
+                    return false;
+                }
+
+                return true;
+            }),
         }))
         .filter((group) => group.items.length > 0);
 

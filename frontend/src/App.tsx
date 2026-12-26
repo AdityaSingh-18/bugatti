@@ -23,6 +23,7 @@ import { Quotes } from "./pages/admin/Quotes";
 import { Cars } from "./pages/admin/Cars";
 import { LivePosts } from "./pages/admin/LivePosts";
 import { Administrators } from "./pages/admin/Administrators";
+import { Settings } from "./pages/admin/Settings";
 
 import { adminNavigation } from "./data/adminNavigation";
 
@@ -34,6 +35,7 @@ const implementedRoutes = [
     "/admin/cars",
     "/admin/posts",
     "/admin/administrators",
+    "/admin/settings",
 ];
 
 export const App = () => {
@@ -65,6 +67,7 @@ export const App = () => {
                             <Route path="quotes" element={<Quotes />} />
                             <Route path="cars" element={<Cars />} />
                             <Route path="posts" element={<LivePosts />} />
+                            <Route path="settings" element={<Settings />} />
 
                             {/* Super Admin routes */}
                             <Route element={<SuperAdminRoute />}>

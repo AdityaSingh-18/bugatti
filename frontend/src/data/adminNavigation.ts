@@ -16,6 +16,7 @@ type AdminNavigationItem = {
     path: string;
     icon: LucideIcon;
     superAdminOnly?: boolean;
+    hideFromDemo?: boolean;
 };
 
 type AdminNavigationGroup = {
@@ -82,6 +83,7 @@ export const adminNavigation: AdminNavigationGroup[] = [
                 name: "Settings",
                 path: "/admin/settings",
                 icon: Settings,
+                hideFromDemo: true,
             },
         ],
     },

@@ -5,9 +5,12 @@ import {
     useState,
 } from "react";
 
+import { Link } from "react-router-dom";
+
 import {
     ChevronDown,
     LogOut,
+    Settings,
 } from "lucide-react";
 
 import {
@@ -56,7 +59,11 @@ const getInitials = (name: string) => {
 };
 
 export const UserProfile = () => {
-    const { user } = useAuth();
+    const {
+        user,
+        canChangePassword,
+        mustChangePassword,
+    } = useAuth();
 
     const reduceMotion = useReducedMotion();
 
@@ -270,19 +277,39 @@ export const UserProfile = () => {
                             </div>
 
                             {/* Account actions */}
-                            <div className="border-t border-admin-border p-2">
+                            <div className="space-y-1 border-t border-admin-border p-2">
+                                {canChangePassword && !mustChangePassword && (
+                                    <Link
+                                        to="/admin/settings"
+                                        onClick={() => setIsOpen(false)}
+                                        className="group flex w-full items-center gap-3 rounded-xl
+                                            px-3.5 py-3 text-[13px] font-medium text-admin-text
+                                            transition-colors duration-200 hover:bg-admin-sidebar"
+                                    >
+                                        <Settings
+                                            size={17}
+                                            strokeWidth={1.7}
+                                            className="transition-transform duration-300
+                                                motion-safe:group-hover:rotate-45"
+                                        />
+                                        Account settings
+                                    </Link>
+                                )}
+
                                 <button
                                     type="button"
                                     onClick={handleLogout}
                                     aria-haspopup="dialog"
-                                    className="group flex w-full cursor-pointer items-center gap-3 rounded-xl 
-                                        px-3.5 py-3 text-[13px] font-medium text-[#A15F58]
-                                        transition-colors duration-200 hover:bg-admin-rose"
+                                    className="group flex w-full cursor-pointer items-center gap-3
+                                        rounded-xl px-3.5 py-3 text-[13px] font-medium
+                                        text-[#A15F58] transition-colors duration-200
+                                        hover:bg-admin-rose"
                                 >
                                     <LogOut
                                         size={17}
                                         strokeWidth={1.7}
-                                        className="transition-transform duration-200 motion-safe:group-hover:translate-x-0.5"
+                                        className="transition-transform duration-200
+                                            motion-safe:group-hover:translate-x-0.5"
                                     />
                                     Sign out
                                 </button>

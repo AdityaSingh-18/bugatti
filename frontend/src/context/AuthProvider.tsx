@@ -139,6 +139,30 @@ export const AuthProvider = ({ children }: Props) => {
         await loadSession();
     }, [loadSession]);
 
+    // Synchronize the authenticated user's display name
+    const updateProfileName = useCallback((
+        userId: string,
+        name: string
+    ) => {
+        setAuthData((previous) => {
+            if (
+                !previous ||
+                previous.user.id !== userId ||
+                previous.user.name === name
+            ) {
+                return previous;
+            }
+
+            return {
+                ...previous,
+                user: {
+                    ...previous.user,
+                    name,
+                },
+            };
+        });
+    }, []);
+
     // Sign in
     const signIn = useCallback(async (
         input: SignInInput
@@ -307,24 +331,32 @@ export const AuthProvider = ({ children }: Props) => {
         signIn,
         signOut,
         refreshSession,
+        updateProfileName,
     }), [
         user,
         session,
+
         isLoading,
         isSigningIn,
         isSigningOut,
+
         isAuthenticated,
         isSuperAdmin,
         isAdmin,
         isDemo,
+
         canManageContent,
         canManageAdmins,
         canChangePassword,
+
         mustChangePassword,
+
         error,
+
         signIn,
         signOut,
         refreshSession,
+        updateProfileName,
     ]);
 
     return (
