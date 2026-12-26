@@ -1,4 +1,9 @@
 import {
+    lazy,
+    Suspense,
+} from "react";
+
+import {
     BrowserRouter,
     Routes,
     Route,
@@ -6,25 +11,99 @@ import {
     Navigate,
 } from "react-router-dom";
 
-import { AuthProvider } from "./context/AuthProvider";
-
-import { ProtectedRoute } from "./routes/ProtectedRoute";
-import { SuperAdminRoute } from "./routes/SuperAdminRoute";
-import { GuestRoute } from "./routes/GuestRoute";
-
 import { HomeLayout } from "./layouts/HomeLayout";
-import { AdminLayout } from "./layouts/AdminLayout";
-
 import { Home } from "./pages/Home";
-import { Login } from "./pages/admin/Login";
-import { Dashboard } from "./pages/admin/Dashboard";
-import { Banners } from "./pages/admin/Banners";
-import { BrandStories } from "./pages/admin/BrandStories";
-import { Quotes } from "./pages/admin/Quotes";
-import { Cars } from "./pages/admin/Cars";
-import { LivePosts } from "./pages/admin/LivePosts";
-import { Administrators } from "./pages/admin/Administrators";
-import { Settings } from "./pages/admin/Settings";
+
+import { AuthLoading } from "./components/admin/auth/AuthLoading";
+
+// Authentication provider
+const AuthProvider = lazy(() =>
+    import("./context/AuthProvider").then((module) => ({
+        default: module.AuthProvider,
+    }))
+);
+
+// Route guards
+const ProtectedRoute = lazy(() =>
+    import("./routes/ProtectedRoute").then((module) => ({
+        default: module.ProtectedRoute,
+    }))
+);
+
+const SuperAdminRoute = lazy(() =>
+    import("./routes/SuperAdminRoute").then((module) => ({
+        default: module.SuperAdminRoute,
+    }))
+);
+
+const GuestRoute = lazy(() =>
+    import("./routes/GuestRoute").then((module) => ({
+        default: module.GuestRoute,
+    }))
+);
+
+// Admin layout
+const AdminLayout = lazy(() =>
+    import("./layouts/AdminLayout").then((module) => ({
+        default: module.AdminLayout,
+    }))
+);
+
+// Authentication pages
+const Login = lazy(() =>
+    import("./pages/admin/Login").then((module) => ({
+        default: module.Login,
+    }))
+);
+
+// Admin pages
+const Dashboard = lazy(() =>
+    import("./pages/admin/Dashboard").then((module) => ({
+        default: module.Dashboard,
+    }))
+);
+
+const Banners = lazy(() =>
+    import("./pages/admin/Banners").then((module) => ({
+        default: module.Banners,
+    }))
+);
+
+const BrandStories = lazy(() =>
+    import("./pages/admin/BrandStories").then((module) => ({
+        default: module.BrandStories,
+    }))
+);
+
+const Quotes = lazy(() =>
+    import("./pages/admin/Quotes").then((module) => ({
+        default: module.Quotes,
+    }))
+);
+
+const Cars = lazy(() =>
+    import("./pages/admin/Cars").then((module) => ({
+        default: module.Cars,
+    }))
+);
+
+const LivePosts = lazy(() =>
+    import("./pages/admin/LivePosts").then((module) => ({
+        default: module.LivePosts,
+    }))
+);
+
+const Administrators = lazy(() =>
+    import("./pages/admin/Administrators").then((module) => ({
+        default: module.Administrators,
+    }))
+);
+
+const Settings = lazy(() =>
+    import("./pages/admin/Settings").then((module) => ({
+        default: module.Settings,
+    }))
+);
 
 export const App = () => {
     return (
@@ -38,9 +117,11 @@ export const App = () => {
                 {/* Authentication provider */}
                 <Route
                     element={
-                        <AuthProvider>
-                            <Outlet />
-                        </AuthProvider>
+                        <Suspense fallback={<AuthLoading />}>
+                            <AuthProvider>
+                                <Outlet />
+                            </AuthProvider>
+                        </Suspense>
                     }
                 >
                     {/* Guest routes */}

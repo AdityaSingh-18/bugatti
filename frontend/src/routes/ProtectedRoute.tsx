@@ -1,3 +1,5 @@
+import { lazy } from "react";
+
 import {
     Navigate,
     Outlet,
@@ -8,7 +10,12 @@ import { useAuth } from "../hooks/useAuth";
 
 import { AuthLoading } from "../components/admin/auth/AuthLoading";
 
-import { ChangePassword } from "../pages/admin/ChangePassword";
+// Load password replacement screen only when required
+const ChangePassword = lazy(() =>
+    import("../pages/admin/ChangePassword").then((module) => ({
+        default: module.ChangePassword,
+    }))
+);
 
 export const ProtectedRoute = () => {
     const location = useLocation();
