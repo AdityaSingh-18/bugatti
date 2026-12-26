@@ -1,3 +1,5 @@
+import { isIP } from "node:net";
+
 import type {
     FastifyRequest,
     FastifyReply,
@@ -5,13 +7,11 @@ import type {
 
 import { auth } from "../auth/auth.js";
 
-import { getRequiredEnv } from "../config/env.js";
+import { getRequiredOrigin } from "../config/env.js";
 
-const authUrl = getRequiredEnv("BETTER_AUTH_URL");
+const authUrl = getRequiredOrigin("BETTER_AUTH_URL");
 
-const frontendOrigin = new URL(
-    getRequiredEnv("FRONTEND_URL")
-).origin;
+const frontendOrigin = getRequiredOrigin("FRONTEND_URL");
 
 type AuthEndpoint =
     | "/sign-in/email"
@@ -32,6 +32,28 @@ type AuthSessionResponse = {
         id: string;
         expiresAt: string;
     };
+};
+
+// Resolve client IP for authentication rate limiting
+const getClientIP = (
+    request: FastifyRequest
+): string => {
+    // Use Vercel-managed forwarding headers
+    if (process.env.VERCEL === "1") {
+        const forwardedIP =
+            request.headers["x-vercel-forwarded-for"];
+
+        if (typeof forwardedIP === "string") {
+            const address = forwardedIP.trim();
+
+            if (isIP(address)) {
+                return address;
+            }
+        }
+    }
+
+    // Use the direct connection address locally
+    return request.ip;
 };
 
 // Create Better Auth request headers
@@ -68,7 +90,7 @@ const createAuthHeaders = (
 
     headers.set(
         "x-forwarded-for",
-        request.ip
+        getClientIP(request)
     );
 
     if (request.method === "POST") {

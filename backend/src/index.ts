@@ -1,4 +1,4 @@
-import { buildApp } from "./app.ts";
+import { buildApp } from "./buildApp.ts";
 
 const app = buildApp();
 
@@ -8,14 +8,20 @@ const startServer = async () => {
 
         await app.listen({
             port,
-            host: "127.0.0.1",
+            host: process.env.VERCEL === "1"
+                ? "0.0.0.0"
+                : "127.0.0.1",
         });
 
         app.log.info(
             "Bugatti CMS backend started successfully."
         );
     } catch (error) {
-        app.log.error(error);
+        app.log.error({
+            errorName: error instanceof Error
+                ? error.name
+                : "UnknownError",
+        }, "Unable to start the backend server.");
 
         process.exit(1);
     }

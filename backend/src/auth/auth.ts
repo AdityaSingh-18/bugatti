@@ -1,4 +1,8 @@
-import { getRequiredEnv } from "../config/env.js";
+import {
+    getRequiredEnv,
+    getRequiredOrigin,
+    isProduction,
+} from "../config/env.js";
 
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
@@ -10,8 +14,9 @@ import { db } from "../db/index.js";
 import * as schema from "../db/schema/index.js";
 
 const authSecret = getRequiredEnv("BETTER_AUTH_SECRET");
-const authUrl = getRequiredEnv("BETTER_AUTH_URL");
-const frontendUrl = getRequiredEnv("FRONTEND_URL");
+
+const authUrl = getRequiredOrigin("BETTER_AUTH_URL");
+const frontendUrl = getRequiredOrigin("FRONTEND_URL");
 
 const ADMIN_SESSION_DURATION = 60 * 60 * 24 * 7;
 const DEMO_SESSION_DURATION = 60 * 60 * 2;
@@ -181,11 +186,16 @@ export const auth = betterAuth({
         },
     },
 
-    // Cookie security
+    // Cookie and client IP security
     advanced: {
         cookiePrefix: "bugatti-cms",
 
-        useSecureCookies: process.env.NODE_ENV === "production",
+        useSecureCookies: isProduction,
+
+        // Use the client IP supplied by our authentication controller
+        ipAddress: {
+            ipAddressHeaders: ["x-forwarded-for"],
+        },
 
         defaultCookieAttributes: {
             httpOnly: true,

@@ -31,6 +31,10 @@ export const buildApp = () => {
             redact: [
                 "req.headers.authorization",
                 "req.headers.cookie",
+                "res.headers['set-cookie']",
+                "req.body.password",
+                "req.body.currentPassword",
+                "req.body.newPassword",
             ],
         },
     });
@@ -73,62 +77,57 @@ export const buildApp = () => {
         prefix: "/api/media",
     });
 
+    // Protected Account Routes
+    app.register(accountRoutes, {
+        prefix: "/api/account",
+    });
+
     // Protected Admin Routes
-    if (
-        process.env.NODE_ENV === "development" &&
-        !process.env.VERCEL
-    ) {
-        // Account management
-        app.register(accountRoutes, {
-            prefix: "/api/account",
+    app.register(async (admin) => {
+        // Initialize authenticated user
+        admin.decorateRequest("authUser", null);
+
+        // Protect all admin endpoints
+        admin.addHook(
+            "onRequest",
+            requireAdminAccess
+        );
+
+        // Administrator management
+        admin.register(adminAdministratorsRoutes, {
+            prefix: "/administrators",
         });
 
-        app.register(async (admin) => {
-            // Initialize authenticated user
-            admin.decorateRequest("authUser", null);
+        // Hero and Feature Sections
+        admin.register(adminBannersRoutes);
 
-            // Protect all admin endpoints
-            admin.addHook(
-                "onRequest",
-                requireAdminAccess
-            );
-
-            // Administrator management
-            admin.register(adminAdministratorsRoutes, {
-                prefix: "/administrators",
-            });
-
-            // Hero and Feature Sections
-            admin.register(adminBannersRoutes);
-
-            // Brand Stories
-            admin.register(adminBrandStoriesRoutes, {
-                prefix: "/brand-stories",
-            });
-
-            // Quotes
-            admin.register(adminQuotesRoutes, {
-                prefix: "/quotes",
-            });
-
-            // Cars
-            admin.register(adminCarsRoutes, {
-                prefix: "/cars",
-            });
-
-            // Live Posts
-            admin.register(adminLivePostsRoutes, {
-                prefix: "/posts",
-            });
-
-            // Media
-            admin.register(adminMediaRoutes, {
-                prefix: "/media",
-            });
-        }, {
-            prefix: "/api/admin",
+        // Brand Stories
+        admin.register(adminBrandStoriesRoutes, {
+            prefix: "/brand-stories",
         });
-    }
+
+        // Quotes
+        admin.register(adminQuotesRoutes, {
+            prefix: "/quotes",
+        });
+
+        // Cars
+        admin.register(adminCarsRoutes, {
+            prefix: "/cars",
+        });
+
+        // Live Posts
+        admin.register(adminLivePostsRoutes, {
+            prefix: "/posts",
+        });
+
+        // Media
+        admin.register(adminMediaRoutes, {
+            prefix: "/media",
+        });
+    }, {
+        prefix: "/api/admin",
+    });
 
     // Not Found Handler
     app.setNotFoundHandler((_request, reply) => {
@@ -140,18 +139,27 @@ export const buildApp = () => {
 
     // Global Error Handler
     app.setErrorHandler((error, request, reply) => {
-        request.log.error({
-            err: error,
-        }, "Request failed");
-
         const statusCode =
             error instanceof Error &&
             "statusCode" in error &&
             typeof error.statusCode === "number" &&
+            Number.isInteger(error.statusCode) &&
             error.statusCode >= 400 &&
             error.statusCode < 500
                 ? error.statusCode
                 : 500;
+
+        // Log unexpected errors without sensitive request data
+        if (statusCode === 500) {
+            request.log.error({
+                method: request.method,
+                route: request.routeOptions.url,
+                statusCode,
+                errorName: error instanceof Error
+                    ? error.name
+                    : "UnknownError",
+            }, "Internal request failure");
+        }
 
         return reply.code(statusCode).send({
             success: false,
