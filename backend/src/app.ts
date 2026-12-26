@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 
 import { authRoutes } from "./routes/auth.routes.js";
+import { adminAdministratorsRoutes } from "./routes/admin/administrators.routes.js";
 
 import { publicBannersRoutes } from "./routes/public/banners.routes.js";
 import { adminBannersRoutes } from "./routes/admin/banners.routes.js";
@@ -84,6 +85,11 @@ export const buildApp = () => {
                 "onRequest",
                 requireAdminAccess
             );
+
+            // Administrator management
+            admin.register(adminAdministratorsRoutes, {
+                prefix: "/administrators",
+            });
 
             // Hero and Feature Sections
             admin.register(adminBannersRoutes);
