@@ -41,6 +41,7 @@ export const FeatureSection = ({ feature }: Props) => {
                                 alt={feature.logoAlt}
                                 src={feature.logo}
                                 loading="lazy"
+                                decoding="async"
                                 className="h-full w-full object-contain"
                             />
                         </div>

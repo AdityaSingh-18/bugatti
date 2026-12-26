@@ -16,22 +16,35 @@ import {
     livePosts,
 } from "../db/schema/index.js";
 
-type MediaScope = "public" | "admin";
+export type MediaScope = "public" | "admin" | "demo";
 
-// Get media by ID
-export const getMediaById = async (
-    id: number,
+export type MediaRange = {
+    start: number;
+    end: number;
+};
+
+// Build media access conditions
+const getMediaAccessCondition = (
     scope: MediaScope
 ) => {
-    // Check published banner references
-    const publishedBannerReference = db
+    // Administrators can access all uploaded media
+    if (scope === "admin") {
+        return undefined;
+    }
+
+    const publishedOnly = scope === "public";
+
+    // Check banner references
+    const bannerReference = db
         .select({
             id: banner.id,
         })
         .from(banner)
         .where(
             and(
-                eq(banner.isPublished, true),
+                publishedOnly
+                    ? eq(banner.isPublished, true)
+                    : undefined,
 
                 or(
                     eq(banner.videoId, media.id),
@@ -40,28 +53,34 @@ export const getMediaById = async (
             )
         );
 
-    // Check published Brand Story references
-    const publishedBrandStoryReference = db
+    // Check Brand Story references
+    const brandStoryReference = db
         .select({
             id: brandStories.id,
         })
         .from(brandStories)
         .where(
             and(
-                eq(brandStories.isPublished, true),
+                publishedOnly
+                    ? eq(brandStories.isPublished, true)
+                    : undefined,
+
                 eq(brandStories.imageId, media.id)
             )
         );
 
-    // Check published car references
-    const publishedCarReference = db
+    // Check car references
+    const carReference = db
         .select({
             id: cars.id,
         })
         .from(cars)
         .where(
             and(
-                eq(cars.isPublished, true),
+                publishedOnly
+                    ? eq(cars.isPublished, true)
+                    : undefined,
+
                 or(
                     eq(cars.imageId, media.id),
                     eq(cars.logoId, media.id),
@@ -70,41 +89,74 @@ export const getMediaById = async (
             )
         );
 
-    // Check published Live Post references
-    const publishedLivePostReference = db
+    // Check Live Post references
+    const livePostReference = db
         .select({
             id: livePosts.id,
         })
         .from(livePosts)
         .where(
             and(
-                eq(livePosts.isPublished, true),
+                publishedOnly
+                    ? eq(livePosts.isPublished, true)
+                    : undefined,
+
                 eq(livePosts.imageId, media.id)
             )
         );
 
-    // Retrieve media
+    return or(
+        exists(bannerReference),
+        exists(brandStoryReference),
+        exists(carReference),
+        exists(livePostReference)
+    );
+};
+
+// Retrieve media metadata without binary content
+export const getMediaMetadata = async (
+    id: number,
+    scope: MediaScope
+) => {
     const [record] = await db
         .select({
             id: media.id,
-            fileName: media.fileName,
             mimeType: media.mimeType,
             fileSize: media.fileSize,
             fileHash: media.fileHash,
-            content: sql<string>`encode(${media.data}, 'base64')`,
         })
         .from(media)
         .where(
             and(
                 eq(media.id, id),
-                scope === "public"
-                    ? or(
-                        exists(publishedBannerReference),
-                        exists(publishedBrandStoryReference),
-                        exists(publishedCarReference),
-                        exists(publishedLivePostReference)
-                    )
-                    : undefined
+                getMediaAccessCondition(scope)
+            )
+        )
+        .limit(1);
+
+    return record ?? null;
+};
+
+// Retrieve complete media in a single query
+export const getMediaById = async (
+    id: number,
+    scope: MediaScope
+) => {
+    const [record] = await db
+        .select({
+            id: media.id,
+            mimeType: media.mimeType,
+            fileSize: media.fileSize,
+            fileHash: media.fileHash,
+            content: sql<string>`
+                encode(${media.data}, 'base64')
+            `,
+        })
+        .from(media)
+        .where(
+            and(
+                eq(media.id, id),
+                getMediaAccessCondition(scope)
             )
         )
         .limit(1);
@@ -115,10 +167,53 @@ export const getMediaById = async (
 
     return {
         id: record.id,
-        fileName: record.fileName,
         mimeType: record.mimeType,
         fileSize: record.fileSize,
         fileHash: record.fileHash,
         data: Buffer.from(record.content, "base64"),
     };
+};
+
+// Retrieve complete or partial binary content
+export const getMediaContent = async (
+    id: number,
+    scope: MediaScope,
+    fileHash: string,
+    range?: MediaRange
+) => {
+    // PostgreSQL binary positions start at 1
+    const content = range
+        ? sql<string>`
+            encode(
+                substring(
+                    ${media.data}
+                    FROM ${range.start + 1}::integer
+                    FOR ${range.end - range.start + 1}::integer
+                ),
+                'base64'
+            )
+        `
+        : sql<string>`
+            encode(${media.data}, 'base64')
+        `;
+
+    const [record] = await db
+        .select({
+            content,
+        })
+        .from(media)
+        .where(
+            and(
+                eq(media.id, id),
+                eq(media.fileHash, fileHash),
+                getMediaAccessCondition(scope)
+            )
+        )
+        .limit(1);
+
+    if (!record) {
+        return null;
+    }
+
+    return Buffer.from(record.content, "base64");
 };

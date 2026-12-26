@@ -75,6 +75,7 @@ export const BrandStorySection = () => {
                                     src={story.image}
                                     alt={story.imageAlt}
                                     loading="lazy"
+                                    decoding="async"
                                     className="aspect-video object-cover transition-transform duration-400 
                                         group-hover:scale-105"
                                 />

@@ -14,6 +14,8 @@ import {
 import { HomeLayout } from "./layouts/HomeLayout";
 import { Home } from "./pages/Home";
 
+import { PageMetadata } from "./routes/PageMetadata";
+
 import { AuthLoading } from "./components/admin/auth/AuthLoading";
 
 // Authentication provider
@@ -108,6 +110,8 @@ const Settings = lazy(() =>
 export const App = () => {
     return (
         <BrowserRouter>
+            <PageMetadata />
+
             <Routes>
                 {/* Public website */}
                 <Route element={<HomeLayout />}>

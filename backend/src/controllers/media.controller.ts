@@ -5,13 +5,15 @@ import type {
 
 import {
     getMediaById,
+    getMediaMetadata,
+    getMediaContent,
+    type MediaScope,
+    type MediaRange,
 } from "../services/media.service.js";
 
 type MediaParams = {
     id: string;
 };
-
-type MediaScope = "public" | "admin";
 
 const allowedTypes = new Set([
     "image/avif",
@@ -23,6 +25,91 @@ const allowedTypes = new Set([
     "video/webm",
 ]);
 
+// Check whether the browser already has the current file
+const matchesETag = (
+    header: string | undefined,
+    etag: string
+) => {
+    if (!header) return false;
+
+    return header.split(",").some((value) => {
+        const tag = value.trim();
+
+        return (
+            tag === "*" ||
+            tag === etag ||
+            tag === `W/${etag}`
+        );
+    });
+};
+
+// Parse a single HTTP byte range
+const parseMediaRange = (
+    header: string,
+    size: number
+): MediaRange | null | undefined => {
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(
+        header.trim()
+    );
+
+    // Ignore malformed or unsupported multiple ranges
+    if (!match || (!match[1] && !match[2])) {
+        return undefined;
+    }
+
+    let start: number;
+    let end: number;
+
+    if (!match[1]) {
+        // Suffix range
+        const suffixLength = Number(match[2]);
+
+        if (
+            !Number.isSafeInteger(suffixLength) ||
+            suffixLength <= 0
+        ) {
+            return null;
+        }
+
+        start = Math.max(size - suffixLength, 0);
+        end = size - 1;
+    } else {
+        start = Number(match[1]);
+
+        end = match[2]
+            ? Math.min(Number(match[2]), size - 1)
+            : size - 1;
+    }
+
+    if (
+        !Number.isSafeInteger(start) ||
+        !Number.isSafeInteger(end) ||
+        start >= size ||
+        start > end
+    ) {
+        return null;
+    }
+
+    return {
+        start,
+        end,
+    };
+};
+
+// Handle unavailable media
+const mediaNotFound = (
+    reply: FastifyReply
+) => {
+    return reply
+        .code(404)
+        .header("Cache-Control", "no-store")
+        .send({
+            success: false,
+            message: "Media not found",
+        });
+};
+
+// Serve public and authenticated media
 const serveMedia = async (
     request: FastifyRequest<{ Params: MediaParams }>,
     reply: FastifyReply,
@@ -43,22 +130,44 @@ const serveMedia = async (
         });
     }
 
-    const file = await getMediaById(mediaId, scope);
+    const isPublic = scope === "public";
+    const isHead = request.method === "HEAD";
+
+    const rangeHeader = request.headers.range;
+    const ifRange = request.headers["if-range"];
+    const ifNoneMatch = request.headers["if-none-match"];
+
+    // Avoid retrieving unnecessary binary content
+    const metadataOnly =
+        isHead ||
+        Boolean(rangeHeader) ||
+        (isPublic && Boolean(ifNoneMatch));
+
+    const completeFile = metadataOnly
+        ? null
+        : await getMediaById(mediaId, scope);
+
+    const file = metadataOnly
+        ? await getMediaMetadata(mediaId, scope)
+        : completeFile;
 
     if (!file || !allowedTypes.has(file.mimeType)) {
-        return reply.code(404).send({
-            success: false,
-            message: "Media not found",
-        });
+        return mediaNotFound(reply);
     }
 
-    const size = file.data.length;
-
+    const size = file.fileSize;
     const etag = `"${file.fileHash}"`;
 
+    const isSVG = file.mimeType === "image/svg+xml";
+
+    const contentType = isSVG
+        ? "image/svg+xml; charset=utf-8"
+        : file.mimeType;
+
+    // Configure caching and security headers
     reply.header(
         "Cache-Control",
-        scope === "public"
+        isPublic
             ? "public, max-age=300, must-revalidate"
             : "private, no-store"
     );
@@ -68,102 +177,110 @@ const serveMedia = async (
     reply.header("X-Content-Type-Options", "nosniff");
 
     // Restrict SVG document capabilities
-    if (file.mimeType === "image/svg+xml") {
+    if (isSVG) {
         reply.header(
             "Content-Security-Policy",
             "default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; sandbox"
         );
 
-        reply.header(
-            "Content-Disposition",
-            "inline"
-        );
-
-        if (
-            scope === "public" &&
-            request.headers["if-none-match"] === etag
-        ) {
-            return reply.code(304).send();
-        }
-
-        return reply
-            .code(200)
-            .type("image/svg+xml; charset=utf-8")
-            .header("Content-Length", size)
-            .send(file.data);
+        reply.header("Content-Disposition", "inline");
+    } else {
+        reply.header("Accept-Ranges", "bytes");
     }
 
-    reply.header("Accept-Ranges", "bytes");
-
+    // Return cached response without retrieving binary data
     if (
-        scope === "public" &&
-        request.headers["if-none-match"] === etag
+        isPublic &&
+        matchesETag(ifNoneMatch, etag)
     ) {
         return reply.code(304).send();
     }
 
-    const range = request.headers.range;
+    // Return metadata without retrieving binary data
+    if (isHead) {
+        reply.type(contentType);
+        reply.header("Content-Length", size);
 
+        const headers = reply.getHeaders();
+
+        reply.hijack();
+
+        for (const [key, value] of Object.entries(headers)) {
+            if (value !== undefined) {
+                reply.raw.setHeader(key, value);
+            }
+        }
+
+        reply.raw.statusCode = 200;
+        reply.raw.end();
+
+        return reply;
+    }
+
+    // Handle partial media requests
     if (
-        range &&
+        !isSVG &&
+        rangeHeader &&
         request.method === "GET" &&
-        (
-            !request.headers["if-range"] ||
-            request.headers["if-range"] === etag
-        )
+        (!ifRange || ifRange === etag)
     ) {
-        const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+        const range = parseMediaRange(
+            rangeHeader,
+            size
+        );
 
-        if (match && (match[1] || match[2])) {
-            let start: number;
-            let end: number;
+        // Unsatisfiable byte range
+        if (range === null) {
+            return reply
+                .code(416)
+                .header("Content-Range", `bytes */${size}`)
+                .send();
+        }
 
-            if (!match[1]) {
-                const suffixLength = Number(match[2]);
+        if (range) {
+            const chunk = await getMediaContent(
+                mediaId,
+                scope,
+                file.fileHash,
+                range
+            );
 
-                start = Math.max(size - suffixLength, 0);
-                end = size - 1;
-            } else {
-                start = Number(match[1]);
-
-                end = match[2]
-                    ? Math.min(Number(match[2]), size - 1)
-                    : size - 1;
+            if (!chunk) {
+                return mediaNotFound(reply);
             }
-
-            if (
-                !Number.isSafeInteger(start) ||
-                !Number.isSafeInteger(end) ||
-                start >= size ||
-                start > end
-            ) {
-                return reply
-                    .code(416)
-                    .header("Content-Range", `bytes */${size}`)
-                    .send();
-            }
-
-            const chunk = file.data.subarray(start, end + 1);
 
             return reply
                 .code(206)
-                .type(file.mimeType)
+                .type(contentType)
                 .header(
                     "Content-Range",
-                    `bytes ${start}-${end}/${size}`
+                    `bytes ${range.start}-${range.end}/${size}`
                 )
                 .header("Content-Length", chunk.length)
                 .send(chunk);
         }
     }
 
+    // Retrieve complete content when required
+    const data = completeFile?.data ??
+        await getMediaContent(
+            mediaId,
+            scope,
+            file.fileHash
+        );
+
+    if (!data) {
+        return mediaNotFound(reply);
+    }
+
     return reply
         .code(200)
-        .type(file.mimeType)
-        .header("Content-Length", size)
-        .send(file.data);
+        .type(contentType)
+        .header("Content-Length", data.length)
+        .send(data);
 };
 
+// Serve publicly accessible media
 export const getPublicMedia = async (
     request: FastifyRequest<{ Params: MediaParams }>,
     reply: FastifyReply
@@ -171,9 +288,23 @@ export const getPublicMedia = async (
     return serveMedia(request, reply, "public");
 };
 
+// Serve authenticated CMS media
 export const getAdminMedia = async (
     request: FastifyRequest<{ Params: MediaParams }>,
     reply: FastifyReply
 ) => {
-    return serveMedia(request, reply, "admin");
+    const user = request.authUser;
+
+    if (!user) {
+        return reply.code(401).send({
+            success: false,
+            message: "Authentication required.",
+        });
+    }
+
+    return serveMedia(
+        request,
+        reply,
+        user.role === "demo" ? "demo" : "admin"
+    );
 };

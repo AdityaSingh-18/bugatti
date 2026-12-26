@@ -21,6 +21,8 @@ export const SurMesureSection = () => {
                         <img
                             src={chironMacaron}
                             alt="Chiron Macaron"
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full pointer-events-none object-cover transition-transform duration-400
                                 group-hover:scale-105"
                         />
