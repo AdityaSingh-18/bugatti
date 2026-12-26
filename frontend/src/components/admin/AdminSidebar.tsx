@@ -3,14 +3,26 @@ import { ArrowUpRight, X } from "lucide-react";
 
 import { adminNavigation } from "../../data/adminNavigation";
 
+import { useAuth } from "../../hooks/useAuth";
+
 type Props = {
     onClose?: () => void;
 };
 
 export const AdminSidebar = ({ onClose }: Props) => {
+    const { canManageAdmins } = useAuth();
+
+    const visibleNavigation = adminNavigation
+        .map((group) => ({
+            ...group,
+            items: group.items.filter(
+                (item) => !item.superAdminOnly || canManageAdmins
+            ),
+        }))
+        .filter((group) => group.items.length > 0);
+
     return (
         <aside className="flex flex-col w-68 max-w-full h-full shrink-0 bg-admin-sidebar border-r border-admin-border">
-
             <div className="flex items-center justify-between px-7 py-6">
                 <div>
                     <h1 className="text-2xl font-bold tracking-[4px] text-admin-text">
@@ -39,7 +51,7 @@ export const AdminSidebar = ({ onClose }: Props) => {
                 aria-label="Admin navigation"
                 className="flex-1 overflow-y-auto px-4 py-2 space-y-8"
             >
-                {adminNavigation.map((group) => (
+                {visibleNavigation.map((group) => (
                     <div key={group.title}>
 
                         <h2 className="px-4 mb-3 text-[11px] font-semibold uppercase tracking-[1.5px] text-admin-muted">

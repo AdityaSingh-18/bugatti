@@ -7,9 +7,23 @@ import {
     Images,
     FolderOpen,
     Settings,
+    UsersRound,
+    type LucideIcon,
 } from "lucide-react";
 
-export const adminNavigation = [
+type AdminNavigationItem = {
+    name: string;
+    path: string;
+    icon: LucideIcon;
+    superAdminOnly?: boolean;
+};
+
+type AdminNavigationGroup = {
+    title: string;
+    items: AdminNavigationItem[];
+};
+
+export const adminNavigation: AdminNavigationGroup[] = [    
     {
         title: "Workspace",
         items: [
@@ -57,6 +71,12 @@ export const adminNavigation = [
                 name: "Media Library",
                 path: "/admin/media",
                 icon: FolderOpen,
+            },
+            {
+                name: "Administrators",
+                path: "/admin/administrators",
+                icon: UsersRound,
+                superAdminOnly: true,
             },
             {
                 name: "Settings",

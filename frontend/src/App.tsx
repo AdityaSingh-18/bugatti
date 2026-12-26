@@ -8,6 +8,7 @@ import {
 import { AuthProvider } from "./context/AuthProvider";
 
 import { ProtectedRoute } from "./routes/ProtectedRoute";
+import { SuperAdminRoute } from "./routes/SuperAdminRoute";
 import { GuestRoute } from "./routes/GuestRoute";
 
 import { Login } from "./pages/admin/Login";
@@ -21,6 +22,7 @@ import { BrandStories } from "./pages/admin/BrandStories";
 import { Quotes } from "./pages/admin/Quotes";
 import { Cars } from "./pages/admin/Cars";
 import { LivePosts } from "./pages/admin/LivePosts";
+import { Administrators } from "./pages/admin/Administrators";
 
 import { adminNavigation } from "./data/adminNavigation";
 
@@ -31,6 +33,7 @@ const implementedRoutes = [
     "/admin/quotes",
     "/admin/cars",
     "/admin/posts",
+    "/admin/administrators",
 ];
 
 export const App = () => {
@@ -62,6 +65,14 @@ export const App = () => {
                             <Route path="quotes" element={<Quotes />} />
                             <Route path="cars" element={<Cars />} />
                             <Route path="posts" element={<LivePosts />} />
+
+                            {/* Super Admin routes */}
+                            <Route element={<SuperAdminRoute />}>
+                                <Route
+                                    path="administrators"
+                                    element={<Administrators />}
+                                />
+                            </Route>
 
                             {adminNavigation
                                 .flatMap((group) => group.items)
