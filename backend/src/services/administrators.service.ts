@@ -4,6 +4,7 @@ import {
 } from "node:crypto";
 
 import {
+    and,
     desc,
     eq,
 } from "drizzle-orm";
@@ -11,11 +12,12 @@ import {
 import { auth } from "../auth/auth.js";
 
 import { db } from "../db/index.js";
-import { withTransaction } from "../db/transaction.js";
+import { withTransaction, type DatabaseTransaction } from "../db/transaction.js";
 
 import {
     user,
     account,
+    session,
 } from "../db/schema/index.js";
 
 import type { CreateAdministratorInput } from "../validators/administrator.validator.js";
@@ -192,4 +194,231 @@ export const createAdministrator = async (
 
         throw error;
     }
+};
+
+// Retrieve and lock a regular administrator
+const lockAdministrator = async (
+    tx: DatabaseTransaction,
+    id: string
+) => {
+    const [administrator] = await tx
+        .select(administratorFields)
+        .from(user)
+        .where(
+            and(
+                eq(user.id, id),
+                eq(user.role, "admin")
+            )
+        )
+        .for("update")
+        .limit(1);
+
+    if (!administrator) {
+        throw new AdministratorServiceError(
+            "Administrator not found.",
+            404
+        );
+    }
+
+    return administrator;
+};
+
+// Remove existing database sessions
+const removeAdministratorSessions = async (
+    tx: DatabaseTransaction,
+    id: string
+) => {
+    const deletedSessions = await tx
+        .delete(session)
+        .where(
+            eq(session.userId, id)
+        )
+        .returning({
+            id: session.id,
+        });
+
+    return deletedSessions.length;
+};
+
+// Suspend or reactivate administrator
+export const updateAdministratorStatus = async (
+    id: string,
+    isActive: boolean
+) => {
+    return withTransaction(async (tx) => {
+        const administrator = await lockAdministrator(
+            tx,
+            id
+        );
+
+        if (administrator.isActive === isActive) {
+            throw new AdministratorServiceError(
+                isActive
+                    ? "Administrator is already active."
+                    : "Administrator is already suspended.",
+                409
+            );
+        }
+
+        const [updatedAdministrator] = await tx
+            .update(user)
+            .set({
+                isActive,
+                updatedAt: new Date(),
+            })
+            .where(
+                and(
+                    eq(user.id, id),
+                    eq(user.role, "admin")
+                )
+            )
+            .returning(administratorFields);
+
+        if (!updatedAdministrator) {
+            throw new AdministratorServiceError(
+                "Unable to update administrator status.",
+                409
+            );
+        }
+
+        // Remove sessions when suspending an account
+        const revokedSessions = isActive
+            ? 0
+            : await removeAdministratorSessions(tx, id);
+
+        return {
+            administrator: updatedAdministrator,
+            revokedSessions,
+        };
+    });
+};
+
+// Reset administrator password
+export const resetAdministratorPassword = async (
+    id: string
+) => {
+    const temporaryPassword = generateTemporaryPassword();
+
+    const context = await auth.$context;
+
+    const passwordHash = await context.password.hash(
+        temporaryPassword
+    );
+
+    return withTransaction(async (tx) => {
+        await lockAdministrator(tx, id);
+
+        const now = new Date();
+
+        // Replace password credentials
+        const updatedCredentials = await tx
+            .update(account)
+            .set({
+                password: passwordHash,
+                updatedAt: now,
+            })
+            .where(
+                and(
+                    eq(account.userId, id),
+                    eq(account.providerId, "credential")
+                )
+            )
+            .returning({
+                id: account.id,
+            });
+
+        if (updatedCredentials.length !== 1) {
+            throw new AdministratorServiceError(
+                "Unable to update administrator credentials.",
+                409
+            );
+        }
+
+        // Require password replacement on next login
+        const [updatedAdministrator] = await tx
+            .update(user)
+            .set({
+                mustChangePassword: true,
+                updatedAt: now,
+            })
+            .where(
+                and(
+                    eq(user.id, id),
+                    eq(user.role, "admin")
+                )
+            )
+            .returning(administratorFields);
+
+        if (!updatedAdministrator) {
+            throw new AdministratorServiceError(
+                "Unable to reset administrator password.",
+                409
+            );
+        }
+
+        // Revoke existing sessions
+        const revokedSessions = await removeAdministratorSessions(
+            tx,
+            id
+        );
+
+        return {
+            administrator: updatedAdministrator,
+            temporaryPassword,
+            revokedSessions,
+        };
+    });
+};
+
+// Revoke all administrator sessions
+export const revokeAdministratorSessions = async (
+    id: string
+) => {
+    return withTransaction(async (tx) => {
+        const administrator = await lockAdministrator(
+            tx,
+            id
+        );
+
+        const revokedSessions = await removeAdministratorSessions(
+            tx,
+            id
+        );
+
+        return {
+            administrator,
+            revokedSessions,
+        };
+    });
+};
+
+// Permanently delete administrator
+export const deleteAdministrator = async (
+    id: string
+) => {
+    return withTransaction(async (tx) => {
+        await lockAdministrator(tx, id);
+
+        const [deletedAdministrator] = await tx
+            .delete(user)
+            .where(
+                and(
+                    eq(user.id, id),
+                    eq(user.role, "admin")
+                )
+            )
+            .returning({
+                id: user.id,
+                name: user.name,
+            });
+
+        if (!deletedAdministrator) {
+            throw new AdministratorServiceError(
+                "Unable to delete administrator.",
+                409
+            );
+        }
+
+        return deletedAdministrator;
+    });
 };

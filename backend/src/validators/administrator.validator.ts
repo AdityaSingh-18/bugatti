@@ -121,3 +121,80 @@ export const validateAdministratorInput = (
         },
     };
 };
+
+type StatusValidationResult =
+    | {
+        success: true;
+        data: {
+            isActive: boolean;
+        };
+    }
+    | {
+        success: false;
+        message: string;
+    };
+
+// Validate administrator ID
+export const parseAdministratorId = (
+    value: unknown
+): string | null => {
+    if (
+        typeof value !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+    ) {
+        return null;
+    }
+
+    return value.toLowerCase();
+};
+
+// Validate administrator account status
+export const validateAdministratorStatus = (
+    body: unknown
+): StatusValidationResult => {
+    if (
+        !body ||
+        typeof body !== "object" ||
+        Array.isArray(body)
+    ) {
+        return {
+            success: false,
+            message: "Invalid request body.",
+        };
+    }
+
+    const input = body as Record<string, unknown>;
+
+    if (
+        Object.keys(input).length !== 1 ||
+        !Object.hasOwn(input, "isActive") ||
+        typeof input.isActive !== "boolean"
+    ) {
+        return {
+            success: false,
+            message: "A valid account status is required.",
+        };
+    }
+
+    return {
+        success: true,
+        data: {
+            isActive: input.isActive,
+        },
+    };
+};
+
+// Validate operations that require no additional fields
+export const isEmptyAdministratorBody = (
+    body: unknown
+): boolean => {
+    return (
+        body === undefined ||
+        (
+            body !== null &&
+            typeof body === "object" &&
+            !Array.isArray(body) &&
+            Object.keys(body).length === 0
+        )
+    );
+};
