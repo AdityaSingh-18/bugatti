@@ -18,6 +18,8 @@ import { adminCarsRoutes } from "./routes/admin/cars.routes.ts";
 import { publicLivePostsRoutes } from "./routes/public/livePosts.routes.js";
 import { adminLivePostsRoutes } from "./routes/admin/livePosts.routes.js";
 
+import { accountRoutes } from "./routes/account.routes.js";
+
 import { publicMediaRoutes, adminMediaRoutes } from "./routes/media.routes.ts";
 
 import { requireAdminAccess } from "./middleware/auth.middleware.js";
@@ -76,6 +78,11 @@ export const buildApp = () => {
         process.env.NODE_ENV === "development" &&
         !process.env.VERCEL
     ) {
+        // Account management
+        app.register(accountRoutes, {
+            prefix: "/api/account",
+        });
+
         app.register(async (admin) => {
             // Initialize authenticated user
             admin.decorateRequest("authUser", null);
