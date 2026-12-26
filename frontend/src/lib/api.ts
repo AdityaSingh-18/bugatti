@@ -42,9 +42,12 @@ export const api = async <T>(
         headers,
     });
 
-    // Recheck authentication after denied admin requests
+    // Recheck authentication after denied protected requests
     if (
-        endpoint.startsWith("/admin/") &&
+        (
+            endpoint.startsWith("/admin/") ||
+            endpoint.startsWith("/account/")
+        ) &&
         (
             response.status === 401 ||
             response.status === 403
