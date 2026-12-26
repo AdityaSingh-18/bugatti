@@ -16,12 +16,23 @@ import { motion, useReducedMotion } from "framer-motion";
 import { AdministratorTable } from "../../components/admin/administrators/AdministratorTable";
 import { AdministratorForm } from "../../components/admin/administrators/AdministratorForm";
 import { TemporaryPasswordDialog } from "../../components/admin/administrators/TemporaryPasswordDialog";
+import { AdministratorActionDialog } from "../../components/admin/administrators/AdministratorActionDialog";
+
+import {
+    updateAdministratorStatus,
+    resetAdministratorPassword,
+    revokeAdministratorSessions,
+    deleteAdministrator,
+} from "../../services/administrators.service";
 
 import { useAdministrators } from "../../hooks/useAdministrators";
+
+import { notify } from "../../lib/toast";
 
 import type {
     AdministratorCredentials,
     AdministratorFilter,
+    SelectedAdministratorAction,
 } from "../../types/administrator";
 
 const filters: {
@@ -61,11 +72,16 @@ export const Administrators = () => {
         refetch,
 
         addAdministrator,
+        replaceAdministrator,
+        removeAdministrator,
         resetFilters,
     } = useAdministrators();
 
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [credentials, setCredentials] = useState<AdministratorCredentials | null>(null);
+    
+    const [credentialMode, setCredentialMode] = useState<"created" | "reset">("created");
+    const [selectedAction, setSelectedAction] = useState<SelectedAdministratorAction | null>(null);
 
     // Handle successful administrator creation
     const handleCreated = (
@@ -76,7 +92,110 @@ export const Administrators = () => {
         resetFilters();
 
         setIsFormOpen(false);
+        setCredentialMode("created");
         setCredentials(result);
+    };
+
+    // Execute administrator account actions
+    const handleConfirmAction = async () => {
+        if (!selectedAction)  return;
+
+        const {
+            administrator,
+            action,
+        } = selectedAction;
+
+        switch (action) {
+            case "suspend": {
+                const result = await updateAdministratorStatus(
+                    administrator.id,
+                    false
+                );
+
+                replaceAdministrator(result.administrator);
+
+                notify.success(
+                    "Administrator suspended",
+                    `${administrator.name} can no longer access the CMS.`
+                );
+
+                break;
+            }
+
+            case "reactivate": {
+                const result = await updateAdministratorStatus(
+                    administrator.id,
+                    true
+                );
+
+                replaceAdministrator(result.administrator);
+
+                notify.success(
+                    "Administrator reactivated",
+                    `${administrator.name} can sign in again.`
+                );
+
+                break;
+            }
+
+            case "reset-password": {
+                const result = await resetAdministratorPassword(
+                    administrator.id
+                );
+
+                replaceAdministrator(result.administrator);
+
+                setCredentialMode("reset");
+
+                setCredentials({
+                    administrator: result.administrator,
+                    temporaryPassword: result.temporaryPassword,
+                });
+
+                break;
+            }
+
+            case "revoke-sessions": {
+                const result = await revokeAdministratorSessions(
+                    administrator.id
+                );
+
+                replaceAdministrator(result.administrator);
+
+                const count = result.revokedSessions;
+
+                if (count === 0) {
+                    notify.info(
+                        "No sessions to revoke",
+                        `${administrator.name} had no stored sessions.`
+                    );
+                } else {
+                    notify.success(
+                        "Sessions revoked",
+                        `${count} ${count === 1 ? "session" : "sessions"} revoked successfully.`
+                    );
+                }
+
+                break;
+            }
+
+            case "delete": {
+                const result = await deleteAdministrator(
+                    administrator.id
+                );
+
+                removeAdministrator(result.id);
+
+                notify.success(
+                    "Administrator deleted",
+                    `${result.name} has been permanently removed.`
+                );
+
+                break;
+            }
+        }
+
+        setSelectedAction(null);
     };
 
     return (
@@ -309,6 +428,7 @@ export const Administrators = () => {
                     /* Administrator listing */
                     <AdministratorTable
                         administrators={filteredAdministrators}
+                        onAction={setSelectedAction}
                     />
                 )}
 
@@ -338,11 +458,20 @@ export const Administrators = () => {
                 />
             )}
 
+            {/* Administrator action confirmation */}
+            {selectedAction && (
+                <AdministratorActionDialog
+                    selection={selectedAction}
+                    onClose={() => setSelectedAction(null)}
+                    onConfirm={handleConfirmAction}
+                />
+            )}
+
             {/* One-time credentials */}
             {credentials && (
                 <TemporaryPasswordDialog
                     credentials={credentials}
-                    mode="created"
+                    mode={credentialMode}
                     onClose={() => setCredentials(null)}
                 />
             )}

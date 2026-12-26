@@ -40,3 +40,15 @@ export type AdministratorFilter =
     | "all"
     | "active"
     | "suspended";
+
+export type AdministratorAction =
+    | "suspend"
+    | "reactivate"
+    | "reset-password"
+    | "revoke-sessions"
+    | "delete";
+
+export type SelectedAdministratorAction = {
+    administrator: Administrator;
+    action: AdministratorAction;
+};

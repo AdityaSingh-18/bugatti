@@ -3,10 +3,16 @@ import {
     KeyRound,
 } from "lucide-react";
 
-import type { Administrator } from "../../../types/administrator";
+import { AdministratorActionsMenu } from "./AdministratorActionsMenu";
+
+import type {
+    Administrator,
+    SelectedAdministratorAction,
+} from "../../../types/administrator";
 
 type Props = {
     administrators: Administrator[];
+    onAction: (selection: SelectedAdministratorAction) => void;
 };
 
 // Generate administrator initials
@@ -51,17 +57,19 @@ const getAvatarColor = (id: string) => {
 
 export const AdministratorTable = ({
     administrators,
+    onAction,
 }: Props) => {
     return (
         <div className="@container">
             {/* Desktop headings */}
-            <div className="hidden grid-cols-[minmax(0,2fr)_1fr_1fr_1fr] items-center gap-4 border-b border-admin-border
-                bg-admin-sidebar/60 px-6 py-3.5 text-xs font-medium text-admin-muted @[740px]:grid"
+            <div className="hidden grid-cols-[minmax(0,2fr)_1fr_1fr_1fr_40px] items-center gap-4 border-b 
+                border-admin-border bg-admin-sidebar/60 px-6 py-3.5 text-xs font-medium text-admin-muted @[820px]:grid"
             >
                 <span>Administrator</span>
                 <span>Status</span>
                 <span>Last login</span>
                 <span>Created</span>
+                <span className="sr-only">Actions</span>
             </div>
 
             {/* Administrator rows */}
@@ -70,10 +78,12 @@ export const AdministratorTable = ({
                     <li
                         key={administrator.id}
                         className="grid grid-cols-2 items-center gap-4 px-5 py-5 transition-colors duration-200 
-                            hover:bg-admin-bg/60 @[740px]:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr] @[740px]:px-6"
+                            hover:bg-admin-bg/60 @[820px]:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr_40px] @[820px]:px-6"
                     >
                         {/* Profile */}
-                        <div className="col-span-2 flex min-w-0 items-center gap-3.5 @[740px]:col-span-1">
+                        <div className="col-span-2 flex min-w-0 items-center gap-3.5 pr-11 @[820px]:col-span-1 
+                            @[820px]:pr-0 @[820px]:col-start-1 @[820px]:row-start-1 col-start-1 row-start-1"
+                        >
                             <div
                                 aria-hidden="true"
                                 className={`flex size-11 shrink-0 items-center justify-center rounded-full 
@@ -111,7 +121,7 @@ export const AdministratorTable = ({
                         </div>
 
                         {/* Account status */}
-                        <div className="col-span-2 @[740px]:col-span-1">
+                        <div className="col-span-2 @[820px]:col-span-1">
                             <span
                                 className={`inline-flex items-center gap-1.5 rounded-full
                                     px-3 py-1.5 text-xs font-medium
@@ -130,7 +140,7 @@ export const AdministratorTable = ({
 
                         {/* Last login */}
                         <div>
-                            <p className="mb-1 text-xs text-admin-muted @[740px]:hidden">
+                            <p className="mb-1 text-xs text-admin-muted @[820px]:hidden">
                                 Last login
                             </p>
 
@@ -154,7 +164,7 @@ export const AdministratorTable = ({
 
                         {/* Creation date */}
                         <div>
-                            <p className="mb-1 text-xs text-admin-muted @[740px]:hidden">
+                            <p className="mb-1 text-xs text-admin-muted @[820px]:hidden">
                                 Created
                             </p>
 
@@ -164,6 +174,16 @@ export const AdministratorTable = ({
                             >
                                 {formatDate(administrator.createdAt)}
                             </time>
+                        </div>
+
+                        {/* Account actions */}
+                        <div className="col-start-2 row-start-1 justify-self-end self-start @[820px]:col-start-5 
+                            @[820px]:self-center"
+                        >
+                            <AdministratorActionsMenu
+                                administrator={administrator}
+                                onAction={onAction}
+                            />
                         </div>
                     </li>
                 ))}
