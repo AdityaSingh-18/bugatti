@@ -10,7 +10,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "admin:create-super": "node --env-file=.env.local --import=tsx src/scripts/createSuperAdmin.ts",
-    "admin:create-demo": "node --env-file=.env.local --import=tsx src/scripts/createDemo.ts"
+    "admin:create-demo": "node --env-file=.env.local --import=tsx src/scripts/createDemo.ts",
+    "admin:recover": "node --env-file=.env.local --import=tsx src/scripts/recoverSuperAdmin.ts"
   },
   "keywords": [],
   "type": "module",
