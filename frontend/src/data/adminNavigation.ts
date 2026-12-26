@@ -5,7 +5,6 @@ import {
     Car,
     Quote,
     Images,
-    FolderOpen,
     Settings,
     UsersRound,
     type LucideIcon,
@@ -68,11 +67,6 @@ export const adminNavigation: AdminNavigationGroup[] = [
     {
         title: "Management",
         items: [
-            {
-                name: "Media Library",
-                path: "/admin/media",
-                icon: FolderOpen,
-            },
             {
                 name: "Administrators",
                 path: "/admin/administrators",
