@@ -23,6 +23,10 @@ import {
     useReducedMotion,
 } from "framer-motion";
 
+import { DemoNotice } from "../auth/DemoNotice";
+
+import { useAuth } from "../../../hooks/useAuth";
+
 import type {
     AdminBrandStory,
 } from "../../../types/brandStory";
@@ -144,6 +148,8 @@ export const BrandStoryActionDialog = ({
     onCancel,
     onConfirm,
 }: Props) => {
+    const { canManageContent } = useAuth();
+
     const dialogRef = useRef<HTMLDialogElement>(null);
     const cancelRef = useRef<HTMLButtonElement>(null);
 
@@ -356,6 +362,13 @@ export const BrandStoryActionDialog = ({
                 )}
             </div>
 
+            {!deleting && (
+                <DemoNotice className="mx-6 mb-4 shrink-0 sm:mx-7">
+                    Try rearranging the Brand Stories.
+                    Changes will be discarded when you close this dialog.
+                </DemoNotice>
+            )}
+
             {/* Footer */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-admin-border bg-admin-bg/60
                 px-6 py-5 sm:px-7">
@@ -387,10 +400,23 @@ export const BrandStoryActionDialog = ({
 
                     <button
                         type="button"
-                        disabled={busy || (!deleting && !hasChanges)}
-                        onClick={() => onConfirm(
-                            ordered.map((story) => story.id)
-                        )}
+                        disabled={
+                            !canManageContent ||
+                            busy ||
+                            (!deleting && !hasChanges)
+                        }
+                        title={
+                            !canManageContent
+                                ? "Saving changes is disabled in demo mode"
+                                : undefined
+                        }
+                        onClick={() => {
+                            if (!canManageContent || busy)  return;
+
+                            onConfirm(
+                                ordered.map((story) => story.id)
+                            );
+                        }}
                         className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm
                             font-medium text-white shadow-sm transition-all duration-200 sm:px-5
                             disabled:cursor-not-allowed disabled:opacity-50

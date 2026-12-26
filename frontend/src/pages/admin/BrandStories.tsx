@@ -7,6 +7,8 @@ import { BrandStoryActionDialog } from "../../components/admin/brandStories/Bran
 
 import { useAdminBrandStories } from "../../hooks/useAdminBrandStories";
 import { useBrandStoryActions } from "../../hooks/useBrandStoryActions";
+import { useAuth } from "../../hooks/useAuth";
+
 import { 
     type AdminBrandStory, 
     type BrandStoryEditorState, 
@@ -93,6 +95,8 @@ const PublicationCapacity = ({
 };
 
 export const BrandStories = () => {
+    const { canManageContent } = useAuth();
+
     const {
         stories,
         setStories,
@@ -435,7 +439,7 @@ export const BrandStories = () => {
             )}
 
             {/* Brand Story management dialog */}
-            {actions.dialog && (
+            {actions.dialog && (canManageContent || actions.dialog.kind === "reorder") && (
                 <BrandStoryActionDialog
                     stories={
                         actions.dialog.kind === "reorder"

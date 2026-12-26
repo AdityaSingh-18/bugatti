@@ -18,6 +18,8 @@ import {
     useReducedMotion,
 } from "framer-motion";
 
+import { useAuth } from "../../../hooks/useAuth";
+
 import {
     MAX_PUBLISHED_STORIES,
     type AdminBrandStory,
@@ -40,6 +42,8 @@ export const BrandStoryActionsMenu = ({
     onDuplicate,
     onDelete,
 }: Props) => {
+    const { canManageContent } = useAuth();
+
     const [isOpen, setIsOpen] = useState(false);
 
     const menuRef = useRef<HTMLDivElement>(null);
@@ -84,7 +88,7 @@ export const BrandStoryActionsMenu = ({
     }, [isOpen]);
 
     const handleAction = (action: () => void) => {
-        if (disabled)  return;
+        if (!canManageContent || disabled)  return;
 
         setIsOpen(false);
 
@@ -146,7 +150,12 @@ export const BrandStoryActionsMenu = ({
                         {/* Publication */}
                         <button
                             type="button"
-                            disabled={!canToggle}
+                            disabled={!canManageContent || !canToggle}
+                            title={
+                                !canManageContent
+                                    ? "Publication changes are disabled in demo mode"
+                                    : undefined
+                            }
                             onClick={() => handleAction(onToggle)}
                             className={`${itemClass} text-admin-text enabled:hover:bg-admin-sidebar`}
                         >
@@ -170,6 +179,12 @@ export const BrandStoryActionsMenu = ({
                         {/* Duplicate */}
                         <button
                             type="button"
+                            disabled={!canManageContent}
+                            title={
+                                !canManageContent
+                                    ? "Duplicating stories is disabled in demo mode"
+                                    : undefined
+                            }
                             onClick={() => handleAction(onDuplicate)}
                             className={`${itemClass} text-admin-text enabled:hover:bg-admin-sidebar`}
                         >
@@ -186,7 +201,12 @@ export const BrandStoryActionsMenu = ({
                         {/* Delete */}
                         <button
                             type="button"
-                            disabled={isLastPublished}
+                            disabled={!canManageContent || isLastPublished}
+                            title={
+                                !canManageContent
+                                    ? "Deleting stories is disabled in demo mode"
+                                    : undefined
+                            }
                             onClick={() => handleAction(onDelete)}
                             className={`${itemClass} text-admin-danger enabled:hover:bg-admin-danger/10`}
                         >
@@ -195,13 +215,17 @@ export const BrandStoryActionsMenu = ({
                         </button>
 
                         {/* Management restrictions */}
-                        {(isLastPublished || limitReached) && (
+                        {!canManageContent ? (
+                            <p className="px-3 pt-2 pb-2 text-[11px] leading-4 text-admin-muted">
+                                These actions are unavailable in demo mode.
+                            </p>
+                        ) : (isLastPublished || limitReached) ? (
                             <p className="px-3 pt-2 pb-2 text-[11px] leading-4 text-admin-muted">
                                 {isLastPublished
                                     ? "Publish another story before removing this one."
                                     : "Unpublish a story to make room on the homepage."}
                             </p>
-                        )}
+                        ) : null}
                     </motion.div>
                 )}
             </AnimatePresence>

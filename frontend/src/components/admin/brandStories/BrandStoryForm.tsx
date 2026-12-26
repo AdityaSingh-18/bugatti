@@ -20,9 +20,12 @@ import {
 import { useReducedMotion } from "framer-motion";
 
 import { BrandStoryPreview } from "./BrandStoryPreview";
+import { DemoNotice } from "../auth/DemoNotice";
 
 import { saveAdminBrandStory } from "../../../services/brandStories.service";
 import { MAX_MEDIA_SIZE } from "../../../services/media.service";
+
+import { useAuth } from "../../../hooks/useAuth";
 
 import type {
     AdminBrandStory,
@@ -114,6 +117,8 @@ export const BrandStoryForm = ({
     onSave,
     onCancel,
 }: Props) => {
+    const { canManageContent } = useAuth();
+
     const dialogRef = useRef<HTMLDialogElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const titleRef = useRef<HTMLInputElement>(null);
@@ -306,7 +311,7 @@ export const BrandStoryForm = ({
     ) => {
         event.preventDefault();
 
-        if (lock.current) return;
+        if (!canManageContent || lock.current)  return;
 
         setSubmitError(null);
 
@@ -584,36 +589,43 @@ export const BrandStoryForm = ({
                                 )}
 
                                 {/* Publication information */}
-                                <div className="rounded-2xl border border-admin-border bg-admin-card p-4">
-                                    <div className="flex items-center gap-2.5">
-                                        <span className={`size-2 rounded-full
-                                            ${story?.isPublished || (!story && firstStory)
-                                                ? "bg-admin-success"
-                                                : "bg-admin-warning"
-                                            }`}
-                                        />
+                                {canManageContent ? (
+                                    <div className="rounded-2xl border border-admin-border bg-admin-card p-4">
+                                        <div className="flex items-center gap-2.5">
+                                            <span className={`size-2 rounded-full
+                                                ${story?.isPublished || (!story && firstStory)
+                                                    ? "bg-admin-success"
+                                                    : "bg-admin-warning"
+                                                }`}
+                                            />
 
-                                        <h4 className="text-[13px] font-semibold text-admin-text">
+                                            <h4 className="text-[13px] font-semibold text-admin-text">
+                                                {story
+                                                    ? story.isPublished
+                                                        ? "Published story"
+                                                        : "Draft story"
+                                                    : firstStory
+                                                        ? "Publish on creation"
+                                                        : "Save as draft"}
+                                            </h4>
+                                        </div>
+
+                                        <p className="mt-2 text-xs leading-5 text-admin-muted">
                                             {story
                                                 ? story.isPublished
-                                                    ? "Published story"
-                                                    : "Draft story"
+                                                    ? "Saved changes will update the published story."
+                                                    : "This story will remain a draft after saving."
                                                 : firstStory
-                                                    ? "Publish on creation"
-                                                    : "Save as draft"}
-                                        </h4>
+                                                    ? "Your first story will be published automatically."
+                                                    : "New stories are saved as drafts until you publish them."}
+                                        </p>
                                     </div>
-
-                                    <p className="mt-2 text-xs leading-5 text-admin-muted">
-                                        {story
-                                            ? story.isPublished
-                                                ? "Saved changes will update the published story."
-                                                : "This story will remain a draft after saving."
-                                            : firstStory
-                                                ? "Your first story will be published automatically."
-                                                : "New stories are saved as drafts until you publish them."}
-                                    </p>
-                                </div>
+                                ) : (
+                                    <DemoNotice>
+                                        You can edit story details and preview images locally.
+                                        Uploading and saving are disabled.
+                                    </DemoNotice>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -651,7 +663,16 @@ export const BrandStoryForm = ({
 
                     <button
                         type="submit"
-                        disabled={isSaving || Boolean(file && !imageReady)}
+                        disabled={
+                            !canManageContent ||
+                            isSaving ||
+                            Boolean(file && !imageReady)
+                        }
+                        title={
+                            !canManageContent
+                                ? "Saving stories is disabled in demo mode"
+                                : undefined
+                        }
                         className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-admin-primary
                             px-5 text-sm font-medium text-white shadow-sm transition-all duration-200
                             enabled:hover:bg-admin-primary-hover disabled:cursor-not-allowed disabled:opacity-50"

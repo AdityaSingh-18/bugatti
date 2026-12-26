@@ -3,16 +3,16 @@ import {
     useState,
 } from "react";
 
+import { notify } from "../lib/toast";
+
 import {
     runStoryAction,
     type StoryAction,
 } from "../services/brandStories.service";
 
-import { notify } from "../lib/toast";
+import { useAuth } from "./useAuth";
 
-import type {
-    AdminBrandStory,
-} from "../types/brandStory";
+import type { AdminBrandStory } from "../types/brandStory";
 
 type DialogState =
     | {
@@ -28,6 +28,8 @@ export const useBrandStoryActions = (
     refetch: () => void,
     resetFilters: () => void
 ) => {
+    const { canManageContent } = useAuth();
+
     const lock = useRef(false);
 
     const [busy, setBusy] = useState(false);
@@ -44,7 +46,7 @@ export const useBrandStoryActions = (
 
     // Open delete confirmation
     const openDelete = (story: AdminBrandStory) => {
-        if (lock.current)  return;
+        if (!canManageContent || lock.current)  return;
 
         setError(null);
 
@@ -77,7 +79,7 @@ export const useBrandStoryActions = (
 
     // Execute management operation
     const execute = async (action: StoryAction) => {
-        if (lock.current)  return;
+        if (!canManageContent || lock.current)  return;
 
         lock.current = true;
 
@@ -170,7 +172,7 @@ export const useBrandStoryActions = (
 
     // Confirm deletion or reordering
     const confirm = (ids: number[]) => {
-        if (!dialog)  return;
+        if (!canManageContent || !dialog)  return;
 
         if (dialog.kind === "delete") {
             return execute({
